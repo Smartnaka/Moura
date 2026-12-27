@@ -635,7 +635,7 @@ export class PaymentLifecycleService {
           transactionReference: paidPayment.reference,
           amountNgn: paidPayment.amountNgn,
           currency: paidPayment.currency,
-          customerNote: `Refund for ProDrivers booking ${booking.bookingCode}: ${params.reason}`,
+          customerNote: `Refund for Moura booking ${booking.bookingCode}: ${params.reason}`,
           merchantNote: `${params.reason} (booking ${booking.bookingCode})`,
           fetchImpl: this.fetchImpl,
         });

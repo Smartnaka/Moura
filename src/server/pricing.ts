@@ -192,7 +192,7 @@ export async function calculateBookingPricing(
   const totalAmountNgn = subtotalNgn + platformFeeNgn;
 
   breakdown.push({
-    label: `ProDrivers Platform Service & Protection (${commissionRatePct}%)`,
+    label: `Moura Platform Service & Protection (${commissionRatePct}%)`,
     amountNgn: platformFeeNgn,
   });
 

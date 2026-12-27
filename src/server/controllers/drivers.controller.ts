@@ -119,7 +119,7 @@ export async function getDriverDocumentFile(req: AuthRequest, res: Response) {
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader(
       'Content-Disposition',
-      `inline; filename="prodrivers-doc-${file.docId}.${file.extension}"`
+      `inline; filename="moura-doc-${file.docId}.${file.extension}"`
     );
     res.setHeader(
       'Cache-Control',

@@ -61,7 +61,7 @@ test('2. generateOpenApiSpec produces a valid OpenAPI 3.0.3 spec covering every 
   const spec = generateOpenApiSpec(app);
 
   assert.equal(spec.openapi, '3.0.3');
-  assert.equal(spec.info.title, 'ProDriversNG API');
+  assert.equal(spec.info.title, 'Moura API');
   assert.ok(spec.tags.length >= 10);
 
   const cookieScheme = spec.components.securitySchemes.cookieAuth as {
@@ -134,7 +134,7 @@ test('4. Live Express app serves /api/openapi.json, /api/docs.json, and Swagger 
     const docsRes = await fetch(`${baseUrl}/api/docs/`);
     assert.equal(docsRes.status, 200);
     const html = await docsRes.text();
-    assert.ok(html.includes('ProDriversNG API Documentation'));
+    assert.ok(html.includes('Moura API Documentation'));
     assert.ok(html.includes('swagger-ui'));
   } finally {
     await new Promise<void>((resolve) => srv.close(() => resolve()));

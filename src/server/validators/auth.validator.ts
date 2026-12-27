@@ -44,6 +44,8 @@ export interface OnboardingValidationInput {
 }
 
 const DEFAULT_DRIVER_BIOS = new Set([
+  'newly registered professional driver on moura. update your biography and upload verification documents to start receiving confirmed bookings.',
+  'professional driver onboarded via moura.',
   'newly registered professional driver on prodrivers. update your biography and upload verification documents to start receiving confirmed bookings.',
   'professional driver onboarded via prodriversng.',
 ]);

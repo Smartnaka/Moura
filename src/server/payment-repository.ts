@@ -652,7 +652,7 @@ export class DrizzlePaymentRepository implements PaymentRepository {
             userId: booking.customerId,
             type: 'PAYMENT',
             title: `Refund Needs Attention (${booking.bookingCode})`,
-            message: `Paystack reported a delay/failure processing your refund for ${booking.bookingCode}. ProDrivers support has logged this for review.`,
+            message: `Paystack reported a delay/failure processing your refund for ${booking.bookingCode}. Moura support has logged this for review.`,
             linkUrl: `/dashboard/bookings/${booking.id}`,
           },
           tx as unknown as typeof db

@@ -245,10 +245,10 @@ export function generateOpenApiSpec(
   return {
     openapi: '3.0.3',
     info: {
-      title: 'ProDriversNG API',
+      title: 'Moura API',
       version: '1.0.0',
       description:
-        'OpenAPI 3.0 specification generated from the ProDriversNG Express routes. Authentication endpoints are served by Better Auth under /api/auth/*.',
+        'OpenAPI 3.0 specification generated from the Moura Express routes. Authentication endpoints are served by Better Auth under /api/auth/*.',
     },
     servers,
     tags: [

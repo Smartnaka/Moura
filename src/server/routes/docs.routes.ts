@@ -8,7 +8,7 @@ const SWAGGER_CDN_BASE = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5';
 export function buildSwaggerUiOptions(): SwaggerUiOptions {
   return {
     explorer: true,
-    customSiteTitle: 'ProDriversNG API Documentation',
+    customSiteTitle: 'Moura API Documentation',
     swaggerOptions: {
       url: '/api/openapi.json',
       persistAuthorization: true,

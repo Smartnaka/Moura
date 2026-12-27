@@ -148,7 +148,7 @@ export class AdminRepository {
             title: `Driver Verification ${status === 'VERIFIED' ? 'Approved' : status === 'REJECTED' ? 'Rejected' : 'Updated'}`,
             message:
               status === 'VERIFIED'
-                ? 'Your driver profile is now verified and visible on the ProDrivers marketplace.'
+                ? 'Your driver profile is now verified and visible on the Moura marketplace.'
                 : status === 'REJECTED'
                   ? 'Your driver verification documents require attention. Review and resubmit from your dashboard.'
                   : 'Your driver verification status is pending administrative review.',

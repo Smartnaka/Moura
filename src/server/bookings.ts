@@ -1116,7 +1116,7 @@ export async function createTransactionalBooking(
           }
           if (driverRow.verificationStatus !== 'VERIFIED') {
             throw new BookingValidationError(
-              'Only verified drivers can be booked on ProDrivers.',
+              'Only verified drivers can be booked on Moura.',
               'DRIVER_NOT_VERIFIED'
             );
           }
@@ -1143,7 +1143,7 @@ export async function createTransactionalBooking(
 
           if (!ownerRow || ownerRow.verificationStatus !== 'VERIFIED') {
             throw new BookingValidationError(
-              'Only vehicles from verified fleet owners can be booked on ProDrivers.',
+              'Only vehicles from verified fleet owners can be booked on Moura.',
               'OWNER_NOT_VERIFIED'
             );
           }

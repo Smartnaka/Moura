@@ -16,12 +16,12 @@ export interface MailTransport {
 }
 
 function buildResetEmailContent(payload: ResetEmailPayload) {
-  const subject = 'Reset Your ProDrivers Password';
+  const subject = 'Reset Your Moura Password';
   const resetSecretOrLink = payload.resetUrl || payload.resetToken || payload.resetCode || '';
   const textLines = [
     `Hello ${payload.fullName || 'there'},`,
     '',
-    'We received a request to reset your ProDrivers account password.',
+    'We received a request to reset your Moura account password.',
   ];
 
   if (payload.resetUrl) {
@@ -42,9 +42,9 @@ function buildResetEmailContent(payload: ResetEmailPayload) {
 
   const html = `
     <div style="font-family: Inter, Arial, sans-serif; max-width: 520px; margin: 0 auto; color: #111315;">
-      <h2 style="margin-bottom: 12px;">ProDrivers Password Reset</h2>
+      <h2 style="margin-bottom: 12px;">Moura Password Reset</h2>
       <p>Hello ${escapeHtml(payload.fullName || 'there')},</p>
-      <p>We received a request to reset your ProDrivers account password.</p>
+      <p>We received a request to reset your Moura account password.</p>
       ${
         payload.resetUrl
           ? `<p style="margin: 18px 0;">
@@ -146,7 +146,7 @@ async function sendViaSmtp(
       throw new Error(`Unexpected SMTP greeting: ${greeting}`);
     }
 
-    const ehloResp = await sendSmtpCommand(socket, 'EHLO prodrivers.local', '250');
+    const ehloResp = await sendSmtpCommand(socket, 'EHLO moura.local', '250');
 
     if (!config.secure && config.port !== 25 && ehloResp.includes('STARTTLS')) {
       await sendSmtpCommand(socket, 'STARTTLS', '220');
@@ -154,7 +154,7 @@ async function sendViaSmtp(
       socket.setTimeout(connectTimeoutMs, () => {
         socket.destroy(new Error('SMTP TLS connection timed out.'));
       });
-      await sendSmtpCommand(socket, 'EHLO prodrivers.local', '250');
+      await sendSmtpCommand(socket, 'EHLO moura.local', '250');
     }
 
     if (config.user && config.pass) {
@@ -185,7 +185,7 @@ async function sendViaSmtp(
       .join('\r\n');
 
     const message = [
-      `From: ProDrivers <${cleanFrom}>`,
+      `From: Moura <${cleanFrom}>`,
       `To: <${cleanTo}>`,
       `Subject: ${cleanSubject}`,
       'MIME-Version: 1.0',

@@ -82,7 +82,7 @@ export async function startServer(options?: {
       const address = httpServer.address();
       const boundPort =
         typeof address === 'object' && address ? address.port : listenPort;
-      console.log(`ProDrivers server listening on http://${listenHost}:${boundPort}`);
+      console.log(`Moura server listening on http://${listenHost}:${boundPort}`);
       resolve();
     });
   });

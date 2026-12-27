@@ -159,6 +159,15 @@ test('2. Better Auth configures serial IDs, cookie prefix, basePath, trusted ori
   assert.ok(prodOrigins.includes('https://prodriversng-api.onrender.com'));
   assert.equal(prodOrigins.includes('https://evil.example'), false);
 
+  const previewOrigins = getTrustedAuthOrigins({
+    NODE_ENV: 'development',
+    APP_URL: 'https://ais-dev-abc123.europe-west2.run.app',
+  });
+  assert.ok(previewOrigins.includes('https://ais-dev-abc123.europe-west2.run.app'));
+  assert.ok(previewOrigins.includes('https://ais-pre-abc123.europe-west2.run.app'));
+  assert.equal(previewOrigins.includes('https://ais-pre-other999.europe-west2.run.app'), false);
+  assert.equal(previewOrigins.includes('https://evil.example'), false);
+
   assert.equal(
     resolveBetterAuthBaseUrl({
       NODE_ENV: 'production',

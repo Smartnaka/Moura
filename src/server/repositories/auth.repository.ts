@@ -86,7 +86,7 @@ export class AuthRepository {
         location: 'Victoria Island, Lagos',
         serviceAreas: ['Victoria Island', 'Ikoyi', 'Lekki Phase 1'],
         yearsExperience: 3,
-        bio: 'Professional driver onboarded via ProDriversNG.',
+        bio: 'Professional driver onboarded via Moura.',
         categories: ['Executive Chauffeur'],
         languages: ['English'],
         hourlyRateNgn: 3500,

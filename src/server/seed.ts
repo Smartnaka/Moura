@@ -861,7 +861,7 @@ export async function runIdempotentSeed(options: {
     const demoUsersSpec: Record<string, DemoUserSeedInput> = {
       adminUser: {
         email: seedAdminEmail,
-        fullName: 'ProDrivers Operations Admin (Demo)',
+        fullName: 'Moura Operations Admin (Demo)',
         phone: '+234 803 000 0001',
         role: 'ADMIN',
       },
@@ -1318,7 +1318,7 @@ export async function runIdempotentSeed(options: {
         location: 'Ikoyi, Lagos',
         plateNumber: 'IKY-881-LX',
         description:
-          'Newly onboarded 2024 Lexus RX 350 F-Sport awaiting ProDrivers fleet safety inspection and admin approval.',
+          'Newly onboarded 2024 Lexus RX 350 F-Sport awaiting Moura fleet safety inspection and admin approval.',
         features: ['Panoramic Roof', 'Mark Levinson Audio', 'Adaptive Cruise'],
         requirements: ['Chauffeur or vetted self-drive'],
         dailyRateNgn: 150000,
@@ -1728,7 +1728,7 @@ if (invokedDirectly) {
   })
     .then((summary) => {
       console.log(
-        `ProDrivers demo seed completed (${summary.environment}). Inserted:`,
+        `Moura demo seed completed (${summary.environment}). Inserted:`,
         JSON.stringify(summary.insertedCounts),
         'Skipped existing:',
         JSON.stringify(summary.skippedCounts),

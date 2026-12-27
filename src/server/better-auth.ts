@@ -123,6 +123,26 @@ export function resolveRoleAssignment(params: {
   return 'CUSTOMER';
 }
 
+export function getPairedAiStudioOrigin(
+  rawUrl: string | undefined
+): string | undefined {
+  const normalized = normalizeOrigin(rawUrl);
+  if (!normalized) return undefined;
+  try {
+    const parsed = new URL(normalized);
+    if (parsed.protocol !== 'https:') return undefined;
+    if (parsed.hostname.startsWith('ais-dev-') && parsed.hostname.endsWith('.run.app')) {
+      return `https://${parsed.hostname.replace(/^ais-dev-/, 'ais-pre-')}`;
+    }
+    if (parsed.hostname.startsWith('ais-pre-') && parsed.hostname.endsWith('.run.app')) {
+      return `https://${parsed.hostname.replace(/^ais-pre-/, 'ais-dev-')}`;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function getTrustedAuthOrigins(
   env: NodeJS.ProcessEnv = process.env
 ): string[] {
@@ -141,6 +161,10 @@ export function getTrustedAuthOrigins(
   add(getFrontendUrl(env));
   add(getBackendUrl(env));
   add(getAppUrl(env));
+
+  // AI Studio serves the same container on both ais-dev-* and ais-pre-* hosts.
+  add(getPairedAiStudioOrigin(getAppUrl(env)));
+  add(getPairedAiStudioOrigin(getFrontendUrl(env)));
 
   if (isProductionRuntime(env)) {
     add(PRODUCTION_FRONTEND_ORIGIN);
@@ -168,7 +192,7 @@ export function resolveBetterAuthBaseUrl(
 const mailTransport = new EnvMailTransport();
 
 export const auth = betterAuth({
-  appName: 'ProDriversNG',
+  appName: 'Moura',
   baseURL: resolveBetterAuthBaseUrl(),
   basePath: '/api/auth',
   secret: getBetterAuthSecret(),
@@ -350,7 +374,7 @@ export const auth = betterAuth({
           });
 
           const rawName = typeof userData.name === 'string' ? userData.name.trim() : '';
-          const fallbackName = email.split('@')[0] || 'ProDrivers User';
+          const fallbackName = email.split('@')[0] || 'Moura User';
           const cleanName = rawName.length >= 2 ? rawName : fallbackName;
 
           const rawPhone =
@@ -408,7 +432,7 @@ export const auth = betterAuth({
                 location: 'Victoria Island, Lagos',
                 serviceAreas: ['Victoria Island', 'Ikoyi', 'Lekki Phase 1'],
                 yearsExperience: 3,
-                bio: 'Newly registered professional driver on ProDrivers. Update your biography and upload verification documents to start receiving confirmed bookings.',
+                bio: 'Newly registered professional driver on Moura. Update your biography and upload verification documents to start receiving confirmed bookings.',
                 categories: ['Executive Chauffeur', 'Corporate Fleet'],
                 languages: ['English'],
                 hourlyRateNgn: 3500,
@@ -445,7 +469,7 @@ export const auth = betterAuth({
           await createNotification({
             userId,
             type: 'GENERAL',
-            title: 'Welcome to ProDrivers',
+            title: 'Welcome to Moura',
             message:
               role === 'DRIVER'
                 ? 'Complete your driver profile and submit verification credentials to start receiving bookings.'
