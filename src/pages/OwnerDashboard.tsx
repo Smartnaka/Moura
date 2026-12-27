@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   Car,
@@ -28,6 +28,7 @@ import {
   Textarea,
 } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { getWorkspaceLabel, parseTabParam } from '../lib/routes';
 import { apiRequest } from '../lib/api';
 import {
   formatDateTimeFull,
@@ -64,9 +65,35 @@ const VEHICLE_FEATURES = [
   'GPS Tracker',
 ];
 
+const OWNER_TABS = [
+  'OVERVIEW',
+  'VEHICLES',
+  'BOOKINGS',
+  'EARNINGS',
+  'SETTINGS',
+] as const;
+
 export function OwnerDashboard() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<OwnerTab>('OVERVIEW');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = parseTabParam(searchParams.get('tab'), OWNER_TABS, 'OVERVIEW');
+  const setTab = useCallback(
+    (nextTab: OwnerTab) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextTab === 'OVERVIEW') {
+            next.delete('tab');
+          } else {
+            next.set('tab', nextTab.toLowerCase());
+          }
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
   const [bookingFilter, setBookingFilter] = useState<
     'ALL' | 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED'
   >('ALL');
@@ -475,7 +502,7 @@ export function OwnerDashboard() {
 
   return (
     <DashboardShell
-      workspaceLabel="Fleet Partner Portal"
+      workspaceLabel={getWorkspaceLabel('VEHICLE_OWNER')}
       sectionLabel={sectionLabels[tab]}
       title={owner?.companyName || user?.fullName || 'Fleet Portal'}
       subtitle={`${owner?.location || 'Lagos'} · Manage listed vehicles, rental approvals, and fleet payouts.`}

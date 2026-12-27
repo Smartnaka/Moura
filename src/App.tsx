@@ -11,6 +11,7 @@ import {
 } from './components/routing/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { isWorkspacePath } from './lib/routes';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { BookingDetailsPage } from './pages/BookingDetailsPage';
 import { BookingPage } from './pages/BookingPage';
@@ -29,12 +30,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 function AppRoutes() {
   const { pathname } = useLocation();
-  const isWorkspaceRoute =
-    pathname.startsWith('/dashboard/bookings') ||
-    pathname.startsWith('/dashboard/driver') ||
-    pathname.startsWith('/dashboard/owner') ||
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/onboarding');
+  const isWorkspaceRoute = isWorkspacePath(pathname);
 
   const showFooter = pathname === '/';
 

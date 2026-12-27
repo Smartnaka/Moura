@@ -1,19 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
-  Bell,
   Car,
-  CheckCheck,
   CreditCard,
-  Lock,
   MessageSquareWarning,
   Search,
-  ShieldCheck,
+  Settings,
   Star,
   UserCheck,
 } from 'lucide-react';
 import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
+import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
 import {
   Button,
   Card,
@@ -29,8 +27,8 @@ import {
   formatNaira,
   getStatusLabel,
   type BookingRecord,
-  type NotificationItem,
 } from '../lib/format';
+import { getWorkspaceLabel, parseTabParam } from '../lib/routes';
 
 interface PaymentRecord {
   id: number;
@@ -46,14 +44,33 @@ interface PaymentRecord {
   createdAt: string;
 }
 
-type CustomerTab = 'BOOKINGS' | 'PAYMENTS' | 'PROFILE';
+type CustomerTab = 'BOOKINGS' | 'PAYMENTS' | 'SETTINGS';
+
+const CUSTOMER_TABS = ['BOOKINGS', 'PAYMENTS', 'SETTINGS'] as const;
 
 export function CustomerDashboard() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<CustomerTab>('BOOKINGS');
+  const tab = parseTabParam(searchParams.get('tab'), CUSTOMER_TABS, 'BOOKINGS');
+  const setTab = useCallback(
+    (nextTab: CustomerTab) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextTab === 'BOOKINGS') {
+            next.delete('tab');
+          } else {
+            next.set('tab', nextTab.toLowerCase());
+          }
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
   const [bookingFilter, setBookingFilter] = useState<
     'ALL' | 'UPCOMING' | 'COMPLETED' | 'CANCELLED'
   >('ALL');
@@ -61,7 +78,6 @@ export function CustomerDashboard() {
 
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [banner, setBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,14 +93,12 @@ export function CustomerDashboard() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [bRes, pRes, nRes] = await Promise.all([
+      const [bRes, pRes] = await Promise.all([
         apiRequest<{ bookings: BookingRecord[] }>('/api/bookings'),
         apiRequest<{ payments: PaymentRecord[] }>('/api/payments/my'),
-        apiRequest<{ notifications: NotificationItem[] }>('/api/notifications'),
       ]);
       setBookings(bRes.bookings);
       setPayments(pRes.payments);
-      setNotifications(nRes.notifications);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
     } finally {
@@ -105,14 +119,21 @@ export function CustomerDashboard() {
       })
         .then(() => {
           setBanner(`Paystack payment ${verifyRef} verified and confirmed.`);
-          setTab('BOOKINGS');
           loadData();
         })
         .catch((err) =>
           setError(err instanceof Error ? err.message : 'Verification failed.')
         )
         .finally(() => {
-          setSearchParams({});
+          setSearchParams(
+            (prev) => {
+              const next = new URLSearchParams(prev);
+              next.delete('verify_ref');
+              next.delete('tab');
+              return next;
+            },
+            { replace: true }
+          );
         });
     }
   }, [searchParams, loadData, setSearchParams]);
@@ -204,27 +225,6 @@ export function CustomerDashboard() {
     }
   }
 
-  async function handleNotificationAction(item: NotificationItem) {
-    if (!item.isRead) {
-      await apiRequest(`/api/notifications/${item.id}/read`, { method: 'PATCH' }).catch(
-        () => undefined
-      );
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
-      );
-    }
-    if (item.linkUrl && item.linkUrl.startsWith('/')) {
-      navigate(item.linkUrl);
-    }
-  }
-
-  async function handleMarkAllRead() {
-    await apiRequest('/api/notifications/read-all', { method: 'POST' }).catch(
-      () => undefined
-    );
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-  }
-
   const upcomingBookings = bookings.filter((b) =>
     ['PENDING', 'AWAITING_PAYMENT', 'CONFIRMED', 'IN_PROGRESS'].includes(b.status)
   );
@@ -232,7 +232,6 @@ export function CustomerDashboard() {
   const cancelledBookings = bookings.filter((b) =>
     ['CANCELLED', 'REFUNDED'].includes(b.status)
   );
-  const unreadNotifs = notifications.filter((n) => !n.isRead);
 
   const profileChecks = [
     { label: 'Full name', done: Boolean(user?.fullName) },
@@ -270,48 +269,46 @@ export function CustomerDashboard() {
   const firstName = user?.fullName.split(' ')[0] || 'there';
   const showBookingsEmpty = !loading && tab === 'BOOKINGS' && bookings.length === 0;
 
+  const navItems: DashboardNavItem[] = [
+    {
+      id: 'BOOKINGS',
+      label: 'Bookings',
+      icon: Car,
+      badge: upcomingBookings.length > 0 ? upcomingBookings.length : undefined,
+    },
+    {
+      id: 'PAYMENTS',
+      label: 'Payments',
+      icon: CreditCard,
+      badge: payments.length > 0 ? payments.length : undefined,
+    },
+    { id: 'SETTINGS', label: 'Account Settings', icon: Settings },
+  ];
+
+  const sectionLabels: Record<CustomerTab, string> = {
+    BOOKINGS: 'Bookings',
+    PAYMENTS: 'Payments',
+    SETTINGS: 'Account Settings',
+  };
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:py-10">
-      {/* Greeting Header (no duplicate Sign Out; single "Book a trip" CTA) */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[var(--pd-ink)] sm:text-3xl">
-            Welcome back, {firstName}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--pd-ink-muted)]">
-            Manage your Lagos driver hires, rentals, and Naira receipts.
-          </p>
-        </div>
-
-        <div className="shrink-0">
-          <Link to="/book">
-            <Button
-              variant={showBookingsEmpty ? 'outline' : 'primary'}
-              size="md"
-              className="w-full sm:w-auto"
-            >
-              <span>Book a trip</span>
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Slim Trust Row */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-[var(--pd-border)] pb-4 text-xs font-medium text-[var(--pd-ink-muted)]">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-[var(--pd-primary)]" />
-          <span>Vetted drivers</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Car className="h-3.5 w-3.5 text-[var(--pd-primary)]" />
-          <span>Verified vehicles</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Lock className="h-3.5 w-3.5 text-[var(--pd-accent)]" />
-          <span>Secure payments via Paystack</span>
-        </span>
-      </div>
+    <DashboardShell
+      workspaceLabel={getWorkspaceLabel('CUSTOMER')}
+      sectionLabel={sectionLabels[tab]}
+      title={`Welcome back, ${firstName}`}
+      subtitle="Manage your Lagos driver hires, rentals, and Naira receipts."
+      navItems={navItems}
+      activeNav={tab}
+      onNavChange={(id) => setTab(id as CustomerTab)}
+      primaryAction={
+        <Link to="/book">
+          <Button variant={showBookingsEmpty ? 'outline' : 'primary'} size="sm">
+            <span>Book a trip</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Button>
+        </Link>
+      }
+    >
 
       {/* Two Quick-Action Cards */}
       <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -378,92 +375,7 @@ export function CustomerDashboard() {
         </div>
       ) : null}
 
-      {/* Unread Activity Strip (only rendered when unread alerts exist) */}
-      {unreadNotifs.length > 0 ? (
-        <Card className="mt-5 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--pd-ink)]">
-              <Bell className="h-3.5 w-3.5 text-[var(--pd-accent)]" />
-              <span>Recent trip updates</span>
-              <span className="rounded-full bg-[var(--pd-accent-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--pd-accent)] tabular-nums">
-                {unreadNotifs.length}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold text-[var(--pd-primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pd-primary)] cursor-pointer"
-            >
-              <CheckCheck className="h-3.5 w-3.5" />
-              <span>Mark all read</span>
-            </button>
-          </div>
-          <div className="mt-2.5 divide-y divide-[var(--pd-border)]">
-            {unreadNotifs.slice(0, 2).map((n) => (
-              <button
-                key={n.id}
-                type="button"
-                onClick={() => handleNotificationAction(n)}
-                className="flex w-full items-center justify-between gap-3 py-2 text-left transition-colors hover:text-[var(--pd-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pd-primary)] cursor-pointer"
-              >
-                <span className="min-w-0 truncate text-xs text-[var(--pd-ink-muted)]">
-                  <strong className="font-semibold text-[var(--pd-ink)]">
-                    {n.title}:
-                  </strong>{' '}
-                  {n.message}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--pd-ink-subtle)]" />
-              </button>
-            ))}
-          </div>
-        </Card>
-      ) : null}
-
-      {/* Tabs: Bookings, Payments, Profile (counts only shown when > 0) */}
-      <div
-        role="tablist"
-        aria-label="Dashboard sections"
-        className="mt-6 flex items-center gap-6 border-b border-[var(--pd-border)] overflow-x-auto"
-      >
-        {(
-          [
-            { id: 'BOOKINGS', label: 'Bookings', count: bookings.length },
-            { id: 'PAYMENTS', label: 'Payments', count: payments.length },
-            { id: 'PROFILE', label: 'Profile', count: 0 },
-          ] as Array<{ id: CustomerTab; label: string; count: number }>
-        ).map((item) => {
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(item.id)}
-              className={`inline-flex items-center gap-2 border-b-2 pb-3 pt-1 text-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pd-primary)] cursor-pointer ${
-                active
-                  ? 'border-[var(--pd-primary)] font-semibold text-[var(--pd-ink)]'
-                  : 'border-transparent font-medium text-[var(--pd-ink-muted)] hover:text-[var(--pd-ink)]'
-              }`}
-            >
-              <span>{item.label}</span>
-              {item.count > 0 ? (
-                <span
-                  className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                    active
-                      ? 'bg-[var(--pd-primary-soft)] text-[var(--pd-primary)]'
-                      : 'bg-[var(--pd-surface-muted)] text-[var(--pd-ink-muted)]'
-                  }`}
-                >
-                  {item.count}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Tab Content */}
+      {/* Section Content */}
       <div className="mt-5">
         {tab === 'BOOKINGS' ? (
           loading ? (
@@ -838,25 +750,18 @@ export function CustomerDashboard() {
         ) : (
           <div className="space-y-5">
             {profilePct < 100 ? (
-              <Card className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
-                <div>
-                  <p className="text-xs font-semibold text-[var(--pd-accent)]">
-                    Profile {profilePct}% complete
-                  </p>
-                  <p className="mt-0.5 text-sm font-medium text-[var(--pd-ink)]">
-                    Add your{' '}
-                    {profileChecks
-                      .filter((c) => !c.done)
-                      .map((c) => c.label.toLowerCase())
-                      .join(', ')}{' '}
-                    for faster Lagos pickups.
-                  </p>
-                </div>
-                <Link to="/onboarding">
-                  <Button size="sm" variant="outline">
-                    Complete setup
-                  </Button>
-                </Link>
+              <Card className="p-4 sm:p-5">
+                <p className="text-xs font-semibold text-[var(--pd-accent)]">
+                  Profile {profilePct}% complete
+                </p>
+                <p className="mt-0.5 text-sm font-medium text-[var(--pd-ink)]">
+                  Update your{' '}
+                  {profileChecks
+                    .filter((c) => !c.done)
+                    .map((c) => c.label.toLowerCase())
+                    .join(', ')}{' '}
+                  below for faster Lagos pickups.
+                </p>
               </Card>
             ) : null}
 
@@ -864,6 +769,6 @@ export function CustomerDashboard() {
           </div>
         )}
       </div>
-    </div>
+    </DashboardShell>
   );
 }

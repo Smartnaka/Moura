@@ -30,7 +30,7 @@ import {
   getStatusLabel,
   type BookingRecord,
 } from '../lib/format';
-import { getDashboardRoute } from '../lib/routes';
+import { getDashboardRoute, getWorkspaceLabel } from '../lib/routes';
 
 interface BookingDetailResponse {
   booking: BookingRecord;
@@ -111,7 +111,7 @@ export function BookingDetailsPage() {
 
   const navItems: DashboardNavItem[] = [
     { id: 'back', label: 'Back to Dashboard', icon: LayoutDashboard, to: dashboardRoute },
-    { id: 'detail', label: 'Booking Details', icon: Calendar },
+    { id: 'detail', label: 'Booking Details', icon: Calendar, isStatic: true },
   ];
 
   async function handlePayNow() {
@@ -276,7 +276,7 @@ export function BookingDetailsPage() {
 
   return (
     <DashboardShell
-      workspaceLabel="Reservations"
+      workspaceLabel={getWorkspaceLabel(user?.role ?? 'CUSTOMER')}
       sectionLabel={booking ? booking.bookingCode : 'Booking Details'}
       title={booking ? `Booking ${booking.bookingCode}` : 'Booking Details'}
       subtitle={

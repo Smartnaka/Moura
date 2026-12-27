@@ -91,19 +91,31 @@ test('getUserInitials handles multi-word, single-word, whitespace, and empty nam
 test('getAccountMenuItems builds correct links for completed users on public pages', () => {
   assert.deepEqual(
     getAccountMenuItems({ role: 'CUSTOMER', onboardingCompleted: true }, { isWorkspace: false }),
-    [{ id: 'dashboard', label: 'Dashboard', to: '/dashboard' }],
+    [
+      { id: 'dashboard', label: 'Dashboard', to: '/dashboard' },
+      { id: 'settings', label: 'Account Settings', to: '/dashboard?tab=settings' },
+    ],
   );
   assert.deepEqual(
     getAccountMenuItems({ role: 'DRIVER', onboardingCompleted: true }, { isWorkspace: false }),
-    [{ id: 'dashboard', label: 'Dashboard', to: '/dashboard/driver' }],
+    [
+      { id: 'dashboard', label: 'Dashboard', to: '/dashboard/driver' },
+      { id: 'settings', label: 'Account Settings', to: '/dashboard/driver?tab=settings' },
+    ],
   );
   assert.deepEqual(
     getAccountMenuItems({ role: 'VEHICLE_OWNER', onboardingCompleted: true }, { isWorkspace: false }),
-    [{ id: 'dashboard', label: 'Dashboard', to: '/dashboard/owner' }],
+    [
+      { id: 'dashboard', label: 'Dashboard', to: '/dashboard/owner' },
+      { id: 'settings', label: 'Account Settings', to: '/dashboard/owner?tab=settings' },
+    ],
   );
   assert.deepEqual(
     getAccountMenuItems({ role: 'ADMIN', onboardingCompleted: true }, { isWorkspace: false }),
-    [{ id: 'dashboard', label: 'Admin Console', to: '/admin' }],
+    [
+      { id: 'dashboard', label: 'Admin Console', to: '/admin' },
+      { id: 'settings', label: 'Account Settings', to: '/admin?tab=settings' },
+    ],
   );
 });
 
@@ -125,14 +137,16 @@ test('getAccountMenuItems shows Finish Setup only for incomplete non-admins', ()
     { isWorkspace: false },
   );
   assert.equal(nullItems.some((i) => i.id === 'onboarding'), true);
+  assert.equal(nullItems.some((i) => i.id === 'settings'), false);
 
-  // Admin never sees Finish Setup regardless of onboardingCompleted flag
+  // Admin never sees Finish Setup regardless of onboardingCompleted flag, and always sees Account Settings
   for (const flag of [false, null, undefined, true] as const) {
     const adminItems = getAccountMenuItems(
       { role: 'ADMIN', onboardingCompleted: flag },
       { isWorkspace: false },
     );
     assert.equal(adminItems.some((i) => i.id === 'onboarding'), false);
+    assert.equal(adminItems.some((i) => i.id === 'settings'), true);
     assert.equal(adminItems[0].label, 'Admin Console');
   }
 });
@@ -144,6 +158,7 @@ test('getAccountMenuItems includes Public Marketplace link inside workspaces onl
   );
   assert.deepEqual(customerWorkspace, [
     { id: 'dashboard', label: 'Dashboard', to: '/dashboard' },
+    { id: 'settings', label: 'Account Settings', to: '/dashboard?tab=settings' },
     { id: 'marketplace', label: 'Public Marketplace', to: '/' },
   ]);
 
@@ -163,6 +178,7 @@ test('getAccountMenuItems includes Public Marketplace link inside workspaces onl
   );
   assert.deepEqual(adminWorkspace, [
     { id: 'dashboard', label: 'Admin Console', to: '/admin' },
+    { id: 'settings', label: 'Account Settings', to: '/admin?tab=settings' },
     { id: 'marketplace', label: 'Public Marketplace', to: '/' },
   ]);
 });

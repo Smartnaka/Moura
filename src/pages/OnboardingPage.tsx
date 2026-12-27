@@ -200,8 +200,7 @@ export function OnboardingPage() {
   });
 
   const navItems: DashboardNavItem[] = [
-    { id: 'onboarding', label: 'Setup Checklist', icon: Compass },
-    { id: 'dashboard', label: 'Open Dashboard', icon: CheckCircle2, to: dashboardRoute },
+    { id: 'onboarding', label: 'Setup Checklist', icon: Compass, isStatic: true },
   ];
 
   async function completeOnboardingAndGo(

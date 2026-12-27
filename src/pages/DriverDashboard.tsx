@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   CalendarOff,
@@ -28,6 +28,7 @@ import {
   Textarea,
 } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { getWorkspaceLabel, parseTabParam } from '../lib/routes';
 import { apiRequest } from '../lib/api';
 import {
   formatDateTimeFull,
@@ -83,9 +84,36 @@ const DRIVER_CATEGORIES = [
   'Family & School Runs',
 ];
 
+const DRIVER_TABS = [
+  'OVERVIEW',
+  'JOBS',
+  'AVAILABILITY',
+  'EARNINGS',
+  'PROFILE',
+  'SETTINGS',
+] as const;
+
 export function DriverDashboard() {
   const { user, refreshUser } = useAuth();
-  const [tab, setTab] = useState<DriverTab>('OVERVIEW');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = parseTabParam(searchParams.get('tab'), DRIVER_TABS, 'OVERVIEW');
+  const setTab = useCallback(
+    (nextTab: DriverTab) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextTab === 'OVERVIEW') {
+            next.delete('tab');
+          } else {
+            next.set('tab', nextTab.toLowerCase());
+          }
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
   const [jobFilter, setJobFilter] = useState<'ALL' | 'PENDING' | 'UPCOMING' | 'COMPLETED'>('ALL');
 
   const [profile, setProfile] = useState<(DriverProfile & { phone?: string | null }) | null>(null);
@@ -374,7 +402,7 @@ export function DriverDashboard() {
 
   return (
     <DashboardShell
-      workspaceLabel="Driver Workspace"
+      workspaceLabel={getWorkspaceLabel('DRIVER')}
       sectionLabel={sectionLabels[tab]}
       title={`Driver Console · ${profile?.fullName || user?.fullName || ''}`}
       subtitle="Manage assignments, availability windows, verification documents, and verified payouts."

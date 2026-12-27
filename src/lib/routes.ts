@@ -38,6 +38,13 @@ const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: 'Operations Admin',
 };
 
+const WORKSPACE_LABELS: Record<UserRole, string> = {
+  CUSTOMER: 'Customer Workspace',
+  DRIVER: 'Driver Workspace',
+  VEHICLE_OWNER: 'Fleet Partner Portal',
+  ADMIN: 'Operations Admin',
+};
+
 function matchesRoutePrefix(normalizedPath: string, prefix: string): boolean {
   return normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`);
 }
@@ -50,7 +57,7 @@ function normalizePathname(rawPath: string): string {
 }
 
 export interface AccountMenuItem {
-  id: 'dashboard' | 'onboarding' | 'marketplace';
+  id: 'dashboard' | 'settings' | 'onboarding' | 'marketplace';
   label: string;
   to: string;
 }
@@ -59,12 +66,32 @@ export function getDashboardRoute(role: UserRole): string {
   return DASHBOARD_ROUTES[role] ?? '/dashboard';
 }
 
+export function getDashboardSettingsRoute(role: UserRole): string {
+  return `${getDashboardRoute(role)}?tab=settings`;
+}
+
 export function getDashboardLabel(role: UserRole): string {
   return role === 'ADMIN' ? 'Admin Console' : 'Dashboard';
 }
 
 export function getRoleLabel(role: UserRole): string {
   return ROLE_LABELS[role] ?? 'Customer';
+}
+
+export function getWorkspaceLabel(role: UserRole): string {
+  return WORKSPACE_LABELS[role] ?? 'Customer Workspace';
+}
+
+export function parseTabParam<T extends string>(
+  raw: string | null | undefined,
+  allowed: readonly T[],
+  fallback: T,
+): T {
+  if (typeof raw !== 'string') return fallback;
+  const normalized = raw.trim().toLowerCase();
+  if (!normalized) return fallback;
+  const match = allowed.find((item) => item.toLowerCase() === normalized);
+  return match ?? fallback;
 }
 
 export function isAuthRoute(path: string): boolean {
@@ -113,7 +140,13 @@ export function getAccountMenuItems(
     },
   ];
 
-  if (user.role !== 'ADMIN' && !user.onboardingCompleted) {
+  if (user.role === 'ADMIN' || user.onboardingCompleted) {
+    items.push({
+      id: 'settings',
+      label: 'Account Settings',
+      to: getDashboardSettingsRoute(user.role),
+    });
+  } else {
     items.push({
       id: 'onboarding',
       label: 'Finish Setup',

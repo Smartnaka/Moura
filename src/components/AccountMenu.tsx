@@ -5,6 +5,7 @@ import {
   ChevronRight,
   LayoutDashboard,
   LogOut,
+  Settings,
   Shield,
   Sparkles,
   Store,
@@ -83,15 +84,29 @@ function getMenuItemIcon(
   if (item.id === 'dashboard') {
     return role === 'ADMIN' ? Shield : LayoutDashboard;
   }
+  if (item.id === 'settings') {
+    return Settings;
+  }
   if (item.id === 'onboarding') {
     return Sparkles;
   }
   return Store;
 }
 
-function isMenuItemActive(pathname: string, item: AccountMenuItem): boolean {
+function isMenuItemActive(
+  pathname: string,
+  search: string,
+  item: AccountMenuItem
+): boolean {
+  const isSettingsTab =
+    new URLSearchParams(search).get('tab')?.toLowerCase() === 'settings';
+
+  if (item.id === 'settings') {
+    const baseHref = item.to.split('?')[0] || item.to;
+    return isDashboardPathActive(pathname, baseHref) && isSettingsTab;
+  }
   if (item.id === 'dashboard') {
-    return isDashboardPathActive(pathname, item.to);
+    return isDashboardPathActive(pathname, item.to) && !isSettingsTab;
   }
   if (item.id === 'onboarding') {
     return isOnboardingRoute(pathname);
@@ -296,7 +311,7 @@ export function AccountMenu({
         <nav aria-label="Account options" className="flex flex-col gap-1">
           {menuItems.map((item) => {
             const Icon = getMenuItemIcon(item, currentUser.role);
-            const active = isMenuItemActive(location.pathname, item);
+            const active = isMenuItemActive(location.pathname, location.search, item);
             return (
               <Link
                 key={item.id}
@@ -412,7 +427,7 @@ export function AccountMenu({
           <div className="flex flex-col gap-0.5">
             {menuItems.map((item) => {
               const Icon = getMenuItemIcon(item, currentUser.role);
-              const active = isMenuItemActive(location.pathname, item);
+              const active = isMenuItemActive(location.pathname, location.search, item);
               return (
                 <Link
                   key={item.id}

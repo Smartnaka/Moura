@@ -1,8 +1,14 @@
 import { Link } from 'react-router-dom';
 import { Car, Lock, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { getDashboardLabel, getDashboardRoute } from '../lib/routes';
 import { ProDriversLogo } from './ProDriversLogo';
 
 export function Footer() {
+  const { user } = useAuth();
+  const dashboardTo = user ? getDashboardRoute(user.role) : '/dashboard';
+  const dashboardLabel = user ? getDashboardLabel(user.role) : 'Customer dashboard';
+
   return (
     <footer className="border-t border-[var(--pd-border)] bg-[var(--pd-surface)]">
       {/* Slim Marketplace Trust Strip */}
@@ -129,10 +135,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to="/dashboard"
+                  to={dashboardTo}
                   className="hover:text-[var(--pd-primary)] focus-visible:outline-none focus-visible:underline"
                 >
-                  Customer dashboard
+                  {dashboardLabel}
                 </Link>
               </li>
               <li>

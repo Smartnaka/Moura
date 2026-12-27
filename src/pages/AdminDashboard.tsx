@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   Percent,
@@ -12,6 +12,7 @@ import { DocumentPreviewModal } from '../components/DocumentPreviewModal';
 import { Button, Card, Input, Select, StatusText } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { getWorkspaceLabel, parseTabParam } from '../lib/routes';
 import {
   formatDateTimeFull,
   formatNaira,
@@ -78,10 +79,30 @@ interface AdminOverview {
 
 type AdminTab = 'VERIFICATIONS' | 'BOOKINGS' | 'USERS' | 'SETTINGS';
 
+const ADMIN_TABS = ['VERIFICATIONS', 'BOOKINGS', 'USERS', 'SETTINGS'] as const;
+
 export function AdminDashboard() {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<AdminOverview | null>(null);
-  const [tab, setTab] = useState<AdminTab>('VERIFICATIONS');
+  const tab = parseTabParam(searchParams.get('tab'), ADMIN_TABS, 'VERIFICATIONS');
+  const setTab = useCallback(
+    (nextTab: AdminTab) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextTab === 'VERIFICATIONS') {
+            next.delete('tab');
+          } else {
+            next.set('tab', nextTab.toLowerCase());
+          }
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
   const [loading, setLoading] = useState(true);
   const [commissionInput, setCommissionInput] = useState(10);
   const [previewDoc, setPreviewDoc] = useState<SanitizedDriverDoc | null>(null);
@@ -247,7 +268,7 @@ export function AdminDashboard() {
 
   return (
     <DashboardShell
-      workspaceLabel="Operations Admin"
+      workspaceLabel={getWorkspaceLabel('ADMIN')}
       sectionLabel={sectionLabels[tab]}
       title="ProDrivers Operations & Admin Console"
       subtitle={`Authenticated administrator: ${user?.email || ''}`}
