@@ -9,13 +9,19 @@ import {
   LayoutDashboard,
   MapPin,
   MessageSquareWarning,
+  Printer,
   ShieldCheck,
   Star,
   User,
   X,
 } from 'lucide-react';
 import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
-import { WorkspaceAlert, WorkspaceSkeleton } from '../components/workspace';
+import {
+  BookingReceiptContent,
+  BookingReceiptModal,
+  WorkspaceAlert,
+  WorkspaceSkeleton,
+} from '../components/workspace';
 import {
   Button,
   Card,
@@ -89,6 +95,7 @@ export function BookingDetailsPage() {
   const [comment, setComment] = useState('');
   const [showDisputeForm, setShowDisputeForm] = useState(false);
   const [disputeReason, setDisputeReason] = useState('');
+  const [showReceipt, setShowReceipt] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
@@ -288,12 +295,24 @@ export function BookingDetailsPage() {
       navItems={navItems}
       activeNav="detail"
       primaryAction={
-        <Link to={dashboardRoute}>
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Dashboard</span>
-          </Button>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {booking ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowReceipt(true)}
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Receipt</span>
+            </Button>
+          ) : null}
+          <Link to={dashboardRoute}>
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Dashboard</span>
+            </Button>
+          </Link>
+        </div>
       }
     >
       {banner ? <WorkspaceAlert variant="success" message={banner} /> : null}
@@ -317,7 +336,7 @@ export function BookingDetailsPage() {
           </div>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 print:hidden">
           {/* Left Main Details */}
           <div className="space-y-6 lg:col-span-8">
             <Card className="p-6">
@@ -684,9 +703,19 @@ export function BookingDetailsPage() {
 
             {/* Payments Ledger */}
             <Card className="p-6">
-              <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
-                Payment Records
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
+                  Payment Records
+                </h2>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowReceipt(true)}
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>Print Receipt</span>
+                </Button>
+              </div>
               {detail.payments.length === 0 ? (
                 <p className="mt-2 text-xs text-[var(--pd-ink-muted)]">
                   No payment attempts recorded yet for this booking.
@@ -792,6 +821,29 @@ export function BookingDetailsPage() {
           </div>
         </div>
       )}
+
+      {detail && booking ? (
+        <>
+          <div className="hidden print:block">
+            <BookingReceiptContent
+              booking={booking}
+              driver={detail.driver}
+              vehicle={detail.vehicle}
+              payments={detail.payments}
+            />
+          </div>
+
+          {showReceipt ? (
+            <BookingReceiptModal
+              booking={booking}
+              driver={detail.driver}
+              vehicle={detail.vehicle}
+              payments={detail.payments}
+              onClose={() => setShowReceipt(false)}
+            />
+          ) : null}
+        </>
+      ) : null}
     </DashboardShell>
   );
 }

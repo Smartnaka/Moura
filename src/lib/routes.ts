@@ -326,6 +326,36 @@ export function buildLoginUrl(options?: LoginUrlOptions): string {
   return query ? `/login?${query}` : '/login';
 }
 
+export function buildRegisterUrl(options?: {
+  redirect?: string | null;
+  role?: 'CUSTOMER' | 'DRIVER' | 'VEHICLE_OWNER';
+}): string {
+  const params = new URLSearchParams();
+
+  if (options?.role && options.role !== 'CUSTOMER') {
+    params.set('role', options.role);
+  }
+
+  if (options?.redirect) {
+    let candidate = options.redirect;
+    if (isOnboardingRoute(candidate)) {
+      try {
+        const parsed = new URL(candidate, DUMMY_ORIGIN);
+        candidate = parsed.searchParams.get('redirect') ?? '';
+      } catch {
+        candidate = '';
+      }
+    }
+    const safeRedirect = getSafeRedirect(candidate, '', { allowOnboarding: false });
+    if (safeRedirect) {
+      params.set('redirect', safeRedirect);
+    }
+  }
+
+  const query = params.toString();
+  return query ? `/register?${query}` : '/register';
+}
+
 export function buildGoogleCallbackUrl(origin: string, redirectPath?: string | null): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
   return `${cleanOrigin}${buildLoginUrl({ redirect: redirectPath })}`;

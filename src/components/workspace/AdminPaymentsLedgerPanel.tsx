@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { downloadCsv } from '../../lib/export';
 import { formatDateTimeFull, formatNaira, getStatusLabel } from '../../lib/format';
-import { Card, EmptyState, Input, StatusText, cn } from '../ui';
+import { Button, Card, EmptyState, Input, StatusText, cn } from '../ui';
 import { MetricCard, WorkspaceAlert, WorkspaceSkeleton } from './DashboardContent';
 
 interface AdminPaymentRow {
@@ -109,6 +110,43 @@ export function AdminPaymentsLedgerPanel() {
     });
   }, [data, typeFilter, query]);
 
+  const handleExportCsv = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (view === 'PAYMENTS') {
+      downloadCsv(
+        `prodrivers-payments-${stamp}.csv`,
+        ['Reference', 'Booking Code', 'Customer', 'Email', 'Channel', 'Amount (NGN)', 'Status', 'Timestamp'],
+        filteredPayments.map((p) => [
+          p.reference,
+          p.bookingCode || `#${p.bookingId}`,
+          p.customerName || 'Customer',
+          p.customerEmail || '',
+          p.channel || p.provider,
+          p.amountNgn,
+          p.status,
+          p.paidAt || p.createdAt,
+        ])
+      );
+      return;
+    }
+
+    downloadCsv(
+      `prodrivers-ledger-transactions-${stamp}.csv`,
+      ['Reference', 'Type', 'Booking Code', 'Account', 'Email', 'Description', 'Amount (NGN)', 'Status', 'Date'],
+      filteredTransactions.map((t) => [
+        t.reference,
+        t.type,
+        t.bookingCode || `#${t.bookingId}`,
+        t.userFullName || `User #${t.userId}`,
+        t.userEmail || '',
+        t.description,
+        t.amountNgn,
+        t.status,
+        t.createdAt,
+      ])
+    );
+  };
+
   if (loading) {
     return <WorkspaceSkeleton rows={5} />;
   }
@@ -173,15 +211,30 @@ export function AdminPaymentsLedgerPanel() {
             </button>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--pd-ink-subtle)]" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search reference, booking, or user..."
-              className="pl-9"
-              aria-label="Search payments ledger"
-            />
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <div className="relative flex-1 sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--pd-ink-subtle)]" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search reference, booking, or user..."
+                className="pl-9"
+                aria-label="Search payments ledger"
+              />
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleExportCsv}
+              disabled={
+                view === 'PAYMENTS'
+                  ? filteredPayments.length === 0
+                  : filteredTransactions.length === 0
+              }
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export CSV</span>
+            </Button>
           </div>
         </div>
 

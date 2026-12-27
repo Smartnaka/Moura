@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Check,
+  Download,
   Edit3,
   Image as ImageIcon,
   Plus,
@@ -35,6 +36,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { getWorkspaceLabel, parseTabParam } from '../lib/routes';
 import { apiRequest } from '../lib/api';
+import { downloadCsv } from '../lib/export';
 import {
   formatDateTimeFull,
   formatNaira,
@@ -1471,7 +1473,36 @@ export function OwnerDashboard() {
               description="Paid and confirmed bookings for your fleet appear here once Paystack payments clear."
             />
           ) : (
-            <Card className="overflow-x-auto">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[var(--pd-ink-muted)]">
+                  Showing {earningsLedger.length} earning record{earningsLedger.length === 1 ? '' : 's'}
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const stamp = new Date().toISOString().slice(0, 10);
+                    downloadCsv(
+                      `prodrivers-fleet-earnings-${stamp}.csv`,
+                      ['Booking Code', 'Vehicle', 'Paystack Ref', 'Fleet Share (NGN)', 'Status', 'Paid Date'],
+                      earningsLedger.map((item) => [
+                        item.bookingCode,
+                        item.vehicleName || 'Vehicle',
+                        item.reference,
+                        item.ownerShareNgn,
+                        item.status,
+                        item.paidAt,
+                      ])
+                    );
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Export CSV</span>
+                </Button>
+              </div>
+
+              <Card className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
                   <tr>
@@ -1516,7 +1547,8 @@ export function OwnerDashboard() {
                   ))}
                 </tbody>
               </table>
-            </Card>
+              </Card>
+            </div>
           )}
         </div>
       ) : tab === 'NOTIFICATIONS' ? (

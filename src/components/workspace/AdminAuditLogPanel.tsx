@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshCw, Search } from 'lucide-react';
+import { Download, RefreshCw, Search } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { downloadCsv } from '../../lib/export';
 import { formatDateTimeFull } from '../../lib/format';
 import { Button, Card, EmptyState, Input, cn } from '../ui';
 import { WorkspaceAlert, WorkspaceSkeleton } from './DashboardContent';
@@ -60,6 +61,24 @@ export function AdminAuditLogPanel() {
     });
   }, [logs, outcomeFilter, query]);
 
+  const handleExportCsv = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadCsv(
+      `prodrivers-audit-log-${stamp}.csv`,
+      ['Timestamp', 'Event Type', 'Outcome', 'Actor Email', 'Target Email', 'Reason', 'Token Fingerprint', 'IP Address'],
+      filteredLogs.map((log) => [
+        log.createdAt,
+        log.eventType,
+        log.outcome,
+        log.actorEmail || '',
+        log.targetEmail || '',
+        log.reason,
+        log.tokenFingerprint || '',
+        log.ipAddress || '',
+      ])
+    );
+  };
+
   if (loading) {
     return <WorkspaceSkeleton rows={4} />;
   }
@@ -109,6 +128,15 @@ export function AdminAuditLogPanel() {
                 aria-label="Search audit log"
               />
             </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleExportCsv}
+              disabled={filteredLogs.length === 0}
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export CSV</span>
+            </Button>
             <Button size="sm" variant="outline" onClick={loadLogs}>
               <RefreshCw className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Refresh</span>

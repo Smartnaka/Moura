@@ -274,4 +274,20 @@ export function OnboardingRoute({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function AuthExperienceRoute({
+  publicElement,
+  authenticatedElement,
+}: {
+  publicElement: React.ReactNode;
+  authenticatedElement: React.ReactNode;
+}) {
+  const { user, loading, isSigningOut, authStatus } = useAuth();
+
+  if (loading || isSigningOut || authStatus === 'loading') {
+    return <AuthLoadingFallback />;
+  }
+
+  return <>{user ? authenticatedElement : publicElement}</>;
+}
+
 export { RequireAuthRoute as ProtectedRoute, RequireRoleRoute as RoleGuard };

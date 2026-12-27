@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import {
+  AuthExperienceRoute,
   OnboardingRoute,
   PublicOnlyRoute,
   RequireAuthRoute,
@@ -15,17 +16,20 @@ import { isWorkspacePath } from './lib/routes';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { BookingDetailsPage } from './pages/BookingDetailsPage';
 import { BookingPage } from './pages/BookingPage';
+import { BookRideMarketingPage } from './pages/BookRideMarketingPage';
 import { CarDetailsPage } from './pages/CarDetailsPage';
 import { CarsPage } from './pages/CarsPage';
 import { CustomerDashboard } from './pages/CustomerDashboard';
 import { DriverDashboard } from './pages/DriverDashboard';
 import { DriverProfilePage } from './pages/DriverProfilePage';
 import { DriversPage } from './pages/DriversPage';
+import { HireDriverMarketingPage } from './pages/HireDriverMarketingPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { OwnerDashboard } from './pages/OwnerDashboard';
 import { RegisterPage } from './pages/RegisterPage';
+import { RentCarMarketingPage } from './pages/RentCarMarketingPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 function AppRoutes() {
@@ -40,11 +44,59 @@ function AppRoutes() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/drivers" element={<DriversPage />} />
+          <Route
+            path="/drivers"
+            element={
+              <AuthExperienceRoute
+                publicElement={<HireDriverMarketingPage />}
+                authenticatedElement={<DriversPage />}
+              />
+            }
+          />
+          <Route
+            path="/drivers/app"
+            element={
+              <RequireAuthRoute>
+                <DriversPage />
+              </RequireAuthRoute>
+            }
+          />
           <Route path="/drivers/:id" element={<DriverProfilePage />} />
-          <Route path="/cars" element={<CarsPage />} />
+          <Route
+            path="/cars"
+            element={
+              <AuthExperienceRoute
+                publicElement={<RentCarMarketingPage />}
+                authenticatedElement={<CarsPage />}
+              />
+            }
+          />
+          <Route
+            path="/cars/app"
+            element={
+              <RequireAuthRoute>
+                <CarsPage />
+              </RequireAuthRoute>
+            }
+          />
           <Route path="/cars/:id" element={<CarDetailsPage />} />
-          <Route path="/book" element={<BookingPage />} />
+          <Route
+            path="/book"
+            element={
+              <AuthExperienceRoute
+                publicElement={<BookRideMarketingPage />}
+                authenticatedElement={<BookingPage />}
+              />
+            }
+          />
+          <Route
+            path="/book/app"
+            element={
+              <RequireAuthRoute>
+                <BookingPage />
+              </RequireAuthRoute>
+            }
+          />
           <Route
             path="/login"
             element={

@@ -69,37 +69,45 @@ export function DashboardShell({
   };
 
   return (
-    <div className="flex min-h-screen bg-[var(--pd-bg)] text-[var(--pd-ink)]">
-      <DashboardSidebar {...navProps} />
+    <div className="flex min-h-screen bg-[var(--pd-bg)] text-[var(--pd-ink)] print:block print:min-h-0 print:bg-white">
+      <div className="print:hidden">
+        <DashboardSidebar {...navProps} />
+      </div>
 
-      <MobileNavigation
-        {...navProps}
-        id={drawerId}
-        open={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-        triggerRef={mobileTriggerRef}
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <DashboardHeader
-          workspaceLabel={workspaceLabel}
-          workspaceTo={dashboardHome}
-          sectionLabel={sectionLabel}
-          primaryAction={primaryAction}
-          mobileMenuOpen={mobileMenuOpen}
-          drawerId={drawerId}
-          mobileTriggerRef={mobileTriggerRef}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          notifOpen={notifOpen}
-          onNotifOpenChange={setNotifOpen}
+      <div className="print:hidden">
+        <MobileNavigation
+          {...navProps}
+          id={drawerId}
+          open={mobileMenuOpen}
+          onClose={() => setMobileMenuOpen(false)}
+          triggerRef={mobileTriggerRef}
         />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col print:block">
+        <div className="print:hidden">
+          <DashboardHeader
+            workspaceLabel={workspaceLabel}
+            workspaceTo={dashboardHome}
+            sectionLabel={sectionLabel}
+            primaryAction={primaryAction}
+            mobileMenuOpen={mobileMenuOpen}
+            drawerId={drawerId}
+            mobileTriggerRef={mobileTriggerRef}
+            onOpenMobileMenu={() => setMobileMenuOpen(true)}
+            notifOpen={notifOpen}
+            onNotifOpenChange={setNotifOpen}
+          />
+        </div>
 
         <DashboardContent>
-          <PageHeader
-            title={title}
-            subtitle={subtitle}
-            primaryAction={primaryAction}
-          />
+          <div className="print:hidden">
+            <PageHeader
+              title={title}
+              subtitle={subtitle}
+              primaryAction={primaryAction}
+            />
+          </div>
           {children}
         </DashboardContent>
       </div>

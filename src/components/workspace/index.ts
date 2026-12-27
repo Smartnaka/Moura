@@ -24,6 +24,12 @@ export {
   type NotificationMenuProps,
 } from './NotificationMenu';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
+export {
+  BookingReceiptContent,
+  BookingReceiptModal,
+  type BookingReceiptProps,
+  type ReceiptPaymentItem,
+} from './BookingReceipt';
 export { AdminAuditLogPanel } from './AdminAuditLogPanel';
 export { AdminPaymentsLedgerPanel } from './AdminPaymentsLedgerPanel';
 export { NotificationsPanel } from './NotificationsPanel';

@@ -4,7 +4,9 @@ import {
   ArrowRight,
   Car,
   CreditCard,
+  Download,
   MessageSquareWarning,
+  Printer,
   Search,
   Star,
   UserCheck,
@@ -29,6 +31,7 @@ import {
 } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { downloadCsv } from '../lib/export';
 import {
   formatDateTimeFull,
   formatNaira,
@@ -694,52 +697,92 @@ export function CustomerDashboard() {
               }
             />
           ) : (
-            <Card className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
-                  <tr>
-                    <th className="px-4 py-3">Reference</th>
-                    <th className="px-4 py-3">Booking</th>
-                    <th className="px-4 py-3">Channel</th>
-                    <th className="px-4 py-3 text-right">Amount (₦)</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Date</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--pd-border)]">
-                  {payments.map((p) => (
-                    <tr
-                      key={p.id}
-                      className="transition-colors hover:bg-[var(--pd-bg)]"
-                    >
-                      <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink)]">
-                        {p.reference}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-xs">
-                        <Link
-                          to={`/dashboard/bookings/${p.bookingId}`}
-                          className="font-semibold text-[var(--pd-primary)] hover:underline"
-                        >
-                          {p.bookingCode}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-[var(--pd-ink-muted)]">
-                        {p.channel || 'Paystack'}
-                      </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold text-[var(--pd-ink)] tabular-nums">
-                        {formatNaira(p.amountNgn)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusText status={p.status} />
-                      </td>
-                      <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink-subtle)] tabular-nums">
-                        {formatDateTimeFull(p.paidAt || p.createdAt)}
-                      </td>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[var(--pd-ink-muted)]">
+                  Showing {payments.length} payment record{payments.length === 1 ? '' : 's'}
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const stamp = new Date().toISOString().slice(0, 10);
+                    downloadCsv(
+                      `prodrivers-my-payments-${stamp}.csv`,
+                      ['Reference', 'Booking Code', 'Channel', 'Amount (NGN)', 'Status', 'Date'],
+                      payments.map((p) => [
+                        p.reference,
+                        p.bookingCode,
+                        p.channel || 'Paystack',
+                        p.amountNgn,
+                        p.status,
+                        p.paidAt || p.createdAt,
+                      ])
+                    );
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Export CSV</span>
+                </Button>
+              </div>
+
+              <Card className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
+                    <tr>
+                      <th className="px-4 py-3">Reference</th>
+                      <th className="px-4 py-3">Booking</th>
+                      <th className="px-4 py-3">Channel</th>
+                      <th className="px-4 py-3 text-right">Amount (₦)</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3 text-right">Receipt</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--pd-border)]">
+                    {payments.map((p) => (
+                      <tr
+                        key={p.id}
+                        className="transition-colors hover:bg-[var(--pd-bg)]"
+                      >
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink)]">
+                          {p.reference}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs">
+                          <Link
+                            to={`/dashboard/bookings/${p.bookingId}`}
+                            className="font-semibold text-[var(--pd-primary)] hover:underline"
+                          >
+                            {p.bookingCode}
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-[var(--pd-ink-muted)]">
+                          {p.channel || 'Paystack'}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-[var(--pd-ink)] tabular-nums">
+                          {formatNaira(p.amountNgn)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusText status={p.status} />
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink-subtle)] tabular-nums">
+                          {formatDateTimeFull(p.paidAt || p.createdAt)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Link
+                            to={`/dashboard/bookings/${p.bookingId}`}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--pd-primary)] hover:underline"
+                          >
+                            <Printer className="h-3.5 w-3.5" />
+                            <span>View</span>
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Card>
+            </div>
           )
         ) : tab === 'NOTIFICATIONS' ? (
           <NotificationsPanel />
