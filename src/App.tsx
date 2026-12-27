@@ -10,9 +10,14 @@ import {
   RequireOnboardingRoute,
   RequireRoleRoute,
 } from './components/routing/RouteGuards';
-import { AuthProvider } from './context/AuthContext';
+import { ServiceWorkspaceFrame } from './components/workspace';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { isWorkspacePath } from './lib/routes';
+import {
+  isServiceAppPath,
+  isServiceEntryPath,
+  isWorkspacePath,
+} from './lib/routes';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { BookingDetailsPage } from './pages/BookingDetailsPage';
 import { BookingPage } from './pages/BookingPage';
@@ -34,13 +39,45 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 function AppRoutes() {
   const { pathname } = useLocation();
+  const { user, loading } = useAuth();
   const isWorkspaceRoute = isWorkspacePath(pathname);
+  const hidePublicNavbar =
+    isWorkspaceRoute ||
+    isServiceAppPath(pathname) ||
+    (isServiceEntryPath(pathname) && (Boolean(user) || loading));
 
   const showFooter = pathname === '/';
 
+  const authenticatedDriversView = (
+    <ServiceWorkspaceFrame
+      sectionLabel="Hire a Driver"
+      title="Hire a Professional Driver"
+    >
+      <DriversPage />
+    </ServiceWorkspaceFrame>
+  );
+
+  const authenticatedCarsView = (
+    <ServiceWorkspaceFrame
+      sectionLabel="Rent a Car"
+      title="Car Rental Marketplace"
+    >
+      <CarsPage />
+    </ServiceWorkspaceFrame>
+  );
+
+  const authenticatedBookingView = (
+    <ServiceWorkspaceFrame
+      sectionLabel="Book a Trip"
+      title="Book a Trip"
+    >
+      <BookingPage />
+    </ServiceWorkspaceFrame>
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-[var(--pd-bg)] text-[var(--pd-ink)]">
-      {!isWorkspaceRoute ? <Navbar /> : null}
+      {!hidePublicNavbar ? <Navbar /> : null}
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -49,7 +86,7 @@ function AppRoutes() {
             element={
               <AuthExperienceRoute
                 publicElement={<HireDriverMarketingPage />}
-                authenticatedElement={<DriversPage />}
+                authenticatedElement={authenticatedDriversView}
               />
             }
           />
@@ -57,7 +94,7 @@ function AppRoutes() {
             path="/drivers/app"
             element={
               <RequireAuthRoute>
-                <DriversPage />
+                {authenticatedDriversView}
               </RequireAuthRoute>
             }
           />
@@ -67,7 +104,7 @@ function AppRoutes() {
             element={
               <AuthExperienceRoute
                 publicElement={<RentCarMarketingPage />}
-                authenticatedElement={<CarsPage />}
+                authenticatedElement={authenticatedCarsView}
               />
             }
           />
@@ -75,7 +112,7 @@ function AppRoutes() {
             path="/cars/app"
             element={
               <RequireAuthRoute>
-                <CarsPage />
+                {authenticatedCarsView}
               </RequireAuthRoute>
             }
           />
@@ -85,7 +122,7 @@ function AppRoutes() {
             element={
               <AuthExperienceRoute
                 publicElement={<BookRideMarketingPage />}
-                authenticatedElement={<BookingPage />}
+                authenticatedElement={authenticatedBookingView}
               />
             }
           />
@@ -93,7 +130,7 @@ function AppRoutes() {
             path="/book/app"
             element={
               <RequireAuthRoute>
-                <BookingPage />
+                {authenticatedBookingView}
               </RequireAuthRoute>
             }
           />

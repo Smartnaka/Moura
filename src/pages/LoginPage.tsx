@@ -150,13 +150,13 @@ export function LoginPage() {
         <div className="hidden flex-col justify-between rounded-xl border border-[var(--pd-border)] bg-[var(--pd-surface-muted)] p-8 lg:col-span-5 lg:flex">
           <div>
             <p className="text-xs font-semibold text-[var(--pd-primary)]">
-              ProDrivers Mobility Account
+              Moura Mobility Account
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--pd-ink)] text-balance">
               Manage trips, verified drivers, and rental fleets in one place.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--pd-ink-muted)]">
-              Your single ProDrivers account routes directly to your customer bookings, driver dispatch workspace, or vehicle fleet portal.
+              Your single Moura account routes directly to your customer bookings, driver dispatch workspace, or vehicle fleet portal.
             </p>
           </div>
 
@@ -178,7 +178,7 @@ export function LoginPage() {
 
         <Card className="p-6 sm:p-8 lg:col-span-7">
           <h1 className="font-display text-2xl font-bold text-[var(--pd-ink)]">
-            Sign in to ProDrivers
+            Sign in to Moura
           </h1>
           <p className="mt-1.5 text-sm text-[var(--pd-ink-muted)]">
             Access your customer bookings, driver dispatch, or fleet portal.
@@ -303,7 +303,7 @@ export function LoginPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-[var(--pd-ink-muted)]">
-            New to ProDrivers?{' '}
+            New to Moura?{' '}
             <Link
               to={safeRedirect ? `/register?redirect=${encodeURIComponent(safeRedirect)}` : '/register'}
               className="font-semibold text-[var(--pd-primary)] hover:underline"

@@ -29,7 +29,7 @@ const BENEFITS = [
     icon: SlidersHorizontal,
     title: 'Self-Drive or Chauffeur-Driven',
     description:
-      'Filter by vehicles that allow self-drive rentals or pair your preferred SUV, sedan, or executive van with a vetted ProDriversNG chauffeur.',
+      'Filter by vehicles that allow self-drive rentals or pair your preferred SUV, sedan, or executive van with a vetted Moura chauffeur.',
   },
   {
     icon: CalendarClock,
@@ -125,7 +125,7 @@ export function RentCarMarketingPage() {
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-emerald-300">
-              ProDriversNG · Fleet Rental Marketplace
+              Moura · Fleet Rental Marketplace
             </p>
             <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.08] [text-wrap:balance]">
               Rent inspected vehicles across Lagos, on your terms.
@@ -168,7 +168,7 @@ export function RentCarMarketingPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--pd-primary)]">
-            Why Rent With ProDriversNG
+            Why Rent With Moura
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--pd-ink)]">
             Dependable vehicles without the guesswork
@@ -287,7 +287,7 @@ export function RentCarMarketingPage() {
                 Unlock the full Car Rental Marketplace
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[var(--pd-ink-muted)] sm:text-base">
-                Filter real-time Lagos fleet availability by seats, transmission, rental mode, and budget—all inside your ProDriversNG account.
+                Filter real-time Lagos fleet availability by seats, transmission, rental mode, and budget—all inside your Moura account.
               </p>
               <ul className="mt-5 grid grid-cols-1 gap-2.5 text-sm text-[var(--pd-ink)] sm:grid-cols-2">
                 {[

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import type { UserRole } from '../../lib/routes';
 import { ProDriversLogo } from '../ProDriversLogo';
@@ -25,6 +25,7 @@ export function WorkspaceNavList({
   showOnboardingGuide = false,
   onItemSelect,
 }: WorkspaceNavListProps) {
+  const { pathname } = useLocation();
   const marketplaceLinks = getMarketplaceLinks(role);
   const secondaryLinkClasses =
     'flex min-h-[42px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--pd-ink-muted)] transition-colors hover:bg-[var(--pd-surface-muted)] hover:text-[var(--pd-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pd-primary)]';
@@ -119,12 +120,21 @@ export function WorkspaceNavList({
           <div className="mt-2 space-y-1">
             {marketplaceLinks.map((link) => {
               const Icon = link.icon;
+              const linkActive =
+                link.to === '/'
+                  ? pathname === '/'
+                  : pathname === link.to || pathname.startsWith(`${link.to}/`);
               return (
                 <Link
                   key={link.id}
                   to={link.to}
+                  aria-current={linkActive ? 'page' : undefined}
                   onClick={() => onItemSelect?.()}
-                  className={secondaryLinkClasses}
+                  className={cn(
+                    secondaryLinkClasses,
+                    linkActive &&
+                      'bg-[var(--pd-primary-soft)] font-semibold text-[var(--pd-primary)] hover:bg-[var(--pd-primary-soft)] hover:text-[var(--pd-primary)]'
+                  )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{link.label}</span>
@@ -154,7 +164,7 @@ export function DashboardSidebar(props: WorkspaceNavListProps) {
       <div className="flex h-16 items-center border-b border-[var(--pd-border)] px-5">
         <Link
           to="/"
-          aria-label="ProDrivers home"
+          aria-label="Moura home"
           className="inline-flex items-center rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pd-primary)] focus-visible:ring-offset-2"
         >
           <ProDriversLogo />

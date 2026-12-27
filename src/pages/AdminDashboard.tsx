@@ -266,7 +266,7 @@ export function AdminDashboard() {
     <DashboardShell
       workspaceLabel={getWorkspaceLabel('ADMIN')}
       sectionLabel={getRoleSectionLabel('ADMIN', tab)}
-      title="ProDrivers Operations & Admin Console"
+      title="Moura Operations & Admin Console"
       subtitle={`Authenticated administrator: ${user?.email || ''}`}
       navItems={navItems}
       activeNav={tab}

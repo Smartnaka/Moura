@@ -134,7 +134,7 @@ export function DriverProfilePage() {
 
                 {driver.isDemo ? (
                   <p className="mt-3 text-xs text-slate-400">
-                    Demo driver profile seeded for ProDrivers preview
+                    Demo driver profile seeded for Moura preview
                   </p>
                 ) : null}
               </div>
@@ -193,7 +193,7 @@ export function DriverProfilePage() {
             </h2>
             {verifiedDocuments.length === 0 ? (
               <p className="mt-2 text-sm text-slate-500">
-                Identity & licensing documents are verified by ProDrivers Operations.
+                Identity & licensing documents are verified by Moura Operations.
               </p>
             ) : (
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">

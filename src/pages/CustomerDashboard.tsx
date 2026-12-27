@@ -228,7 +228,7 @@ export function CustomerDashboard() {
       });
       setDisputeBookingId(null);
       setDisputeReason('');
-      setBanner('Issue submitted to ProDrivers Operations.');
+      setBanner('Issue submitted to Moura Operations.');
       loadData();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to submit report.');
@@ -658,7 +658,7 @@ export function CustomerDashboard() {
                             rows={2}
                             value={disputeReason}
                             onChange={(e) => setDisputeReason(e.target.value)}
-                            placeholder="Describe the issue for ProDrivers Operations review..."
+                            placeholder="Describe the issue for Moura Operations review..."
                             required
                           />
                           <div className="flex gap-2">
@@ -708,7 +708,7 @@ export function CustomerDashboard() {
                   onClick={() => {
                     const stamp = new Date().toISOString().slice(0, 10);
                     downloadCsv(
-                      `prodrivers-my-payments-${stamp}.csv`,
+                      `moura-my-payments-${stamp}.csv`,
                       ['Reference', 'Booking Code', 'Channel', 'Amount (NGN)', 'Status', 'Date'],
                       payments.map((p) => [
                         p.reference,

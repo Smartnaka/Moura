@@ -270,7 +270,7 @@ export function BookingDetailsPage() {
       });
       setShowDisputeForm(false);
       setDisputeReason('');
-      setBanner('Dispute submitted to ProDrivers Operations.');
+      setBanner('Dispute submitted to Moura Operations.');
       await loadDetail();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to submit dispute.');
@@ -618,7 +618,7 @@ export function BookingDetailsPage() {
                     rows={2}
                     value={disputeReason}
                     onChange={(e) => setDisputeReason(e.target.value)}
-                    placeholder="Describe the issue for ProDrivers Operations..."
+                    placeholder="Describe the issue for Moura Operations..."
                     required
                   />
                   <div className="flex gap-2">

@@ -22,6 +22,7 @@ export interface DashboardShellProps {
   activeNav: string;
   onNavChange?: (id: string) => void;
   primaryAction?: React.ReactNode;
+  hidePageHeader?: boolean;
   children: React.ReactNode;
 }
 
@@ -34,6 +35,7 @@ export function DashboardShell({
   activeNav,
   onNavChange,
   primaryAction,
+  hidePageHeader = false,
   children,
 }: DashboardShellProps) {
   const { user } = useAuth();
@@ -101,13 +103,15 @@ export function DashboardShell({
         </div>
 
         <DashboardContent>
-          <div className="print:hidden">
-            <PageHeader
-              title={title}
-              subtitle={subtitle}
-              primaryAction={primaryAction}
-            />
-          </div>
+          {!hidePageHeader ? (
+            <div className="print:hidden">
+              <PageHeader
+                title={title}
+                subtitle={subtitle}
+                primaryAction={primaryAction}
+              />
+            </div>
+          ) : null}
           {children}
         </DashboardContent>
       </div>

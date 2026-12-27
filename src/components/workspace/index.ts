@@ -34,6 +34,10 @@ export { AdminAuditLogPanel } from './AdminAuditLogPanel';
 export { AdminPaymentsLedgerPanel } from './AdminPaymentsLedgerPanel';
 export { NotificationsPanel } from './NotificationsPanel';
 export {
+  ServiceWorkspaceFrame,
+  type ServiceWorkspaceFrameProps,
+} from './ServiceWorkspaceFrame';
+export {
   VehicleAvailabilityPanel,
   type VehicleAvailabilityBlock,
 } from './VehicleAvailabilityPanel';

@@ -40,7 +40,7 @@ test('parseTabParam resolves case-insensitive valid tabs and safely falls back',
 
 test('App.tsx reuses isWorkspacePath so /dashboard uses DashboardShell without public Navbar', () => {
   const appSrc = readRepoFile('src/App.tsx');
-  assert.match(appSrc, /import \{ isWorkspacePath \} from '\.\/lib\/routes';/);
+  assert.match(appSrc, /import \{[\s\S]*isWorkspacePath[\s\S]*\} from '\.\/lib\/routes';/);
   assert.match(appSrc, /const isWorkspaceRoute = isWorkspacePath\(pathname\);/);
   assert.doesNotMatch(appSrc, /pathname\.startsWith\('\/dashboard\/bookings'\)/);
   assert.equal(isWorkspacePath('/dashboard'), true);

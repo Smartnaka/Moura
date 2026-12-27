@@ -162,7 +162,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[var(--pd-border)] pt-6 text-xs text-[var(--pd-ink-subtle)] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} ProDrivers Nigeria. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Moura. All rights reserved.</p>
           <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--pd-border)] bg-[var(--pd-bg)] px-3 py-1.5 text-xs font-medium text-[var(--pd-ink)]">
             <Lock className="h-3.5 w-3.5 text-[var(--pd-primary)]" />
             <span>Secured by</span>

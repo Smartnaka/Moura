@@ -67,7 +67,7 @@ const HOW_IT_WORKS = [
     step: '04',
     title: 'Manage every trip in one place',
     description:
-      'Track driver acceptance, trip progress, digital receipts, and support directly from your ProDriversNG customer workspace.',
+      'Track driver acceptance, trip progress, digital receipts, and support directly from your Moura customer workspace.',
   },
 ];
 
@@ -117,7 +117,7 @@ export function HireDriverMarketingPage() {
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-emerald-300">
-              ProDriversNG · Chauffeur Placement
+              Moura · Chauffeur Placement
             </p>
             <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.08] [text-wrap:balance]">
               Hire a verified professional driver for your own vehicle.
@@ -160,7 +160,7 @@ export function HireDriverMarketingPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--pd-primary)]">
-            Why ProDriversNG
+            Why Moura
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--pd-ink)]">
             Built for peace of mind behind the wheel

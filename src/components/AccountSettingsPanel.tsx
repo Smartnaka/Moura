@@ -479,7 +479,7 @@ export function AccountSettingsPanel() {
             </h2>
             <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
               {user?.hasPassword
-                ? 'Update your ProDrivers password (minimum 8 characters, with a letter and number).'
+                ? 'Update your Moura password (minimum 8 characters, with a letter and number).'
                 : 'Add a password so you can also sign in with email and password.'}
             </p>
 

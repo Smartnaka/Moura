@@ -64,7 +64,7 @@ export function AdminAuditLogPanel() {
   const handleExportCsv = () => {
     const stamp = new Date().toISOString().slice(0, 10);
     downloadCsv(
-      `prodrivers-audit-log-${stamp}.csv`,
+      `moura-audit-log-${stamp}.csv`,
       ['Timestamp', 'Event Type', 'Outcome', 'Actor Email', 'Target Email', 'Reason', 'Token Fingerprint', 'IP Address'],
       filteredLogs.map((log) => [
         log.createdAt,

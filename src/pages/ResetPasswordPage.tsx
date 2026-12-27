@@ -187,7 +187,7 @@ export function ResetPasswordPage() {
           Reset Password
         </h1>
         <p className="mt-1.5 text-sm text-[var(--pd-ink-muted)]">
-          Verify your email to set a new ProDrivers password.
+          Verify your email to set a new Moura password.
         </p>
 
         {message ? (

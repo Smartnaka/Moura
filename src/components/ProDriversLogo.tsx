@@ -22,21 +22,23 @@ export function ProDriversLogo({
         aria-hidden="true"
       >
         <rect width="32" height="32" rx="8" fill="var(--pd-primary)" />
-        {/* Stylized P + steering wheel arc */}
+        {/* Stylized M monogram */}
         <path
-          d="M11 23V10.5H16.8C19.67 10.5 21.75 12.33 21.75 15C21.75 17.67 19.67 19.5 16.8 19.5H11"
+          d="M8.5 22.5V10L16 17.5L23.5 10V22.5"
           stroke="#FFFFFF"
-          strokeWidth="2.5"
+          strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="16.5" cy="15" r="1.75" fill="#F59E0B" />
+        <circle cx="16" cy="22" r="1.7" fill="#F59E0B" />
       </svg>
       <span
         className={`font-display ${textSize} font-extrabold tracking-tight text-[var(--pd-ink)]`}
       >
-        ProDrivers
+        Moura
       </span>
     </span>
   );
 }
+
+export { ProDriversLogo as MouraLogo };

@@ -598,7 +598,7 @@ export function OnboardingPage() {
             : 'Customer Onboarding'
       }
       sectionLabel={`Step ${step} of ${totalSteps}`}
-      title="Welcome to ProDrivers"
+      title="Welcome to Moura"
       subtitle="Complete your profile setup so you can start using your workspace right away."
       navItems={navItems}
       activeNav="onboarding"
@@ -998,7 +998,7 @@ export function OnboardingPage() {
                   3. Driver’s Licence & Verification Documents
                 </h2>
                 <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
-                  Submit your FRSC Driver’s Licence, LASDRI certificate, or NIN. Profile status remains pending until reviewed by ProDrivers Operations.
+                  Submit your FRSC Driver’s Licence, LASDRI certificate, or NIN. Profile status remains pending until reviewed by Moura Operations.
                 </p>
               </div>
               <StatusText status={driverProfile?.verificationStatus || 'PENDING'} />
@@ -1145,7 +1145,7 @@ export function OnboardingPage() {
                 2. Register Your First Vehicle
               </h2>
               <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
-                Vehicles added now are submitted with Pending approval status until verified by ProDrivers Operations. Registered vehicles: <strong className="font-mono tabular-nums">{vehiclesCount}</strong>.
+                Vehicles added now are submitted with Pending approval status until verified by Moura Operations. Registered vehicles: <strong className="font-mono tabular-nums">{vehiclesCount}</strong>.
               </p>
             </div>
             <StatusText status="PENDING" />

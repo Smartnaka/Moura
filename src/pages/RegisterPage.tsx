@@ -198,7 +198,7 @@ export function RegisterPage() {
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:py-14">
       <Card className="p-6 sm:p-8">
         <h1 className="font-display text-2xl font-bold text-[var(--pd-ink)]">
-          Create a ProDrivers Account
+          Create a Moura Account
         </h1>
         <p className="mt-1.5 text-sm text-[var(--pd-ink-muted)]">
           Select your account type to tailor your onboarding and workspace.

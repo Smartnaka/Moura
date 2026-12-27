@@ -43,11 +43,15 @@ test('App.tsx separates public Rent a Car marketing page from authenticated Cars
   const appSrc = readRepoFile('src/App.tsx');
   assert.match(
     appSrc,
-    /path="\/cars"[\s\S]*?<AuthExperienceRoute[\s\S]*?publicElement=\{<RentCarMarketingPage \/>\}[\s\S]*?authenticatedElement=\{<CarsPage \/>\}/,
+    /const authenticatedCarsView = \([\s\S]*?<ServiceWorkspaceFrame[\s\S]*?<CarsPage \/>[\s\S]*?<\/ServiceWorkspaceFrame>/,
   );
   assert.match(
     appSrc,
-    /path="\/cars\/app"[\s\S]*?<RequireAuthRoute>[\s\S]*?<CarsPage \/>/,
+    /path="\/cars"[\s\S]*?<AuthExperienceRoute[\s\S]*?publicElement=\{<RentCarMarketingPage \/>\}[\s\S]*?authenticatedElement=\{authenticatedCarsView\}/,
+  );
+  assert.match(
+    appSrc,
+    /path="\/cars\/app"[\s\S]*?<RequireAuthRoute>[\s\S]*?authenticatedCarsView/,
   );
   assert.match(appSrc, /path="\/cars\/:id" element=\{<CarDetailsPage \/>\}/);
 
@@ -122,4 +126,23 @@ test('CSV exports are wired across customer, driver, owner, and admin payment/au
     assert.match(src, /downloadCsv\(/, `${file} should call downloadCsv`);
     assert.match(src, /Export CSV/, `${file} should render an Export CSV button`);
   }
+});
+
+test('Moura rebranding and active authenticated service navigation are wired consistently', () => {
+  const logoSrc = readRepoFile('src/components/ProDriversLogo.tsx');
+  assert.match(logoSrc, />[\s\S]*Moura[\s\S]*</);
+  assert.match(logoSrc, /MouraLogo/);
+
+  const htmlSrc = readRepoFile('index.html');
+  assert.match(htmlSrc, /<title>Moura/);
+  assert.doesNotMatch(htmlSrc, /ProDrivers/i);
+
+  const sidebarSrc = readRepoFile('src/components/workspace/DashboardSidebar.tsx');
+  assert.match(sidebarSrc, /aria-label="Moura home"/);
+  assert.match(sidebarSrc, /useLocation/);
+  assert.match(sidebarSrc, /aria-current=\{linkActive \? 'page' : undefined\}/);
+
+  const frameSrc = readRepoFile('src/components/workspace/ServiceWorkspaceFrame.tsx');
+  assert.match(frameSrc, /DashboardShell/);
+  assert.match(frameSrc, /hidePageHeader/);
 });

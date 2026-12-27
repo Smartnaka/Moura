@@ -75,7 +75,7 @@ export function MobileNavigation({
         <div className="flex h-16 items-center justify-between border-b border-[var(--pd-border)] px-4">
           <Link
             to="/"
-            aria-label="ProDrivers home"
+            aria-label="Moura home"
             onClick={onClose}
             className="inline-flex items-center rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pd-primary)] focus-visible:ring-offset-2"
           >

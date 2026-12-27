@@ -85,10 +85,14 @@ test('Post-auth redirects return customers to Hire a Driver and Book a Ride with
 
 test('App.tsx separates public marketing pages from authenticated Hire a Driver and Book a Ride apps', () => {
   const appSrc = readRepoFile('src/App.tsx');
-  assert.match(appSrc, /path="\/drivers"[\s\S]*?<AuthExperienceRoute[\s\S]*?publicElement=\{<HireDriverMarketingPage \/>\}[\s\S]*?authenticatedElement=\{<DriversPage \/>\}/);
-  assert.match(appSrc, /path="\/drivers\/app"[\s\S]*?<RequireAuthRoute>[\s\S]*?<DriversPage \/>/);
-  assert.match(appSrc, /path="\/book"[\s\S]*?<AuthExperienceRoute[\s\S]*?publicElement=\{<BookRideMarketingPage \/>\}[\s\S]*?authenticatedElement=\{<BookingPage \/>\}/);
-  assert.match(appSrc, /path="\/book\/app"[\s\S]*?<RequireAuthRoute>[\s\S]*?<BookingPage \/>/);
+  assert.match(appSrc, /const authenticatedDriversView = \([\s\S]*?<ServiceWorkspaceFrame[\s\S]*?<DriversPage \/>[\s\S]*?<\/ServiceWorkspaceFrame>/);
+  assert.match(appSrc, /const authenticatedBookingView = \([\s\S]*?<ServiceWorkspaceFrame[\s\S]*?<BookingPage \/>[\s\S]*?<\/ServiceWorkspaceFrame>/);
+  assert.match(appSrc, /path="\/drivers"[\s\S]*?<AuthExperienceRoute[\s\S]*?publicElement=\{<HireDriverMarketingPage \/>\}[\s\S]*?authenticatedElement=\{authenticatedDriversView\}/);
+  assert.match(appSrc, /path="\/drivers\/app"[\s\S]*?<RequireAuthRoute>[\s\S]*?authenticatedDriversView/);
+  assert.match(appSrc, /path="\/book"[\s\S]*?<AuthExperienceRoute[\s\S]*?publicElement=\{<BookRideMarketingPage \/>\}[\s\S]*?authenticatedElement=\{authenticatedBookingView\}/);
+  assert.match(appSrc, /path="\/book\/app"[\s\S]*?<RequireAuthRoute>[\s\S]*?authenticatedBookingView/);
+  assert.match(appSrc, /isServiceAppPath\(pathname\)/);
+  assert.match(appSrc, /isServiceEntryPath\(pathname\)/);
   // Dynamic driver profile route stays intact
   assert.match(appSrc, /path="\/drivers\/:id" element=\{<DriverProfilePage \/>\}/);
 });

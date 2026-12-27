@@ -853,7 +853,7 @@ export function DriverDashboard() {
                   onClick={() => {
                     const stamp = new Date().toISOString().slice(0, 10);
                     downloadCsv(
-                      `prodrivers-driver-earnings-${stamp}.csv`,
+                      `moura-driver-earnings-${stamp}.csv`,
                       ['Booking Code', 'Paystack Ref', 'Service Type', 'Driver Share (NGN)', 'Status', 'Paid Date'],
                       earningsLedger.map((item) => [
                         item.bookingCode,

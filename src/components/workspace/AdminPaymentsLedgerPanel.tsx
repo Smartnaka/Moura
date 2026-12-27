@@ -114,7 +114,7 @@ export function AdminPaymentsLedgerPanel() {
     const stamp = new Date().toISOString().slice(0, 10);
     if (view === 'PAYMENTS') {
       downloadCsv(
-        `prodrivers-payments-${stamp}.csv`,
+        `moura-payments-${stamp}.csv`,
         ['Reference', 'Booking Code', 'Customer', 'Email', 'Channel', 'Amount (NGN)', 'Status', 'Timestamp'],
         filteredPayments.map((p) => [
           p.reference,
@@ -131,7 +131,7 @@ export function AdminPaymentsLedgerPanel() {
     }
 
     downloadCsv(
-      `prodrivers-ledger-transactions-${stamp}.csv`,
+      `moura-ledger-transactions-${stamp}.csv`,
       ['Reference', 'Type', 'Booking Code', 'Account', 'Email', 'Description', 'Amount (NGN)', 'Status', 'Date'],
       filteredTransactions.map((t) => [
         t.reference,

@@ -702,7 +702,7 @@ export function BookingPage() {
                   <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <span>
-                      Sign in with Google or your ProDrivers account before submitting so your reservation is securely attached to your customer dashboard.
+                      Sign in with Google or your Moura account before submitting so your reservation is securely attached to your customer dashboard.
                     </span>
                   </div>
                   <AuthFormError message={googleSignInError} />

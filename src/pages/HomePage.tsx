@@ -676,12 +676,12 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Section 6: How ProDrivers Works */}
+      {/* Section 6: How Moura Works */}
       <section className="border-t border-slate-200/80 bg-[#F5F6F8]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#111315]">
-              How ProDrivers works
+              How Moura works
             </h2>
             <p className="mt-2 text-base text-slate-600">
               A clear booking process from search to dispatch confirmation.
@@ -820,7 +820,7 @@ export function HomePage() {
 
               <h2 className="mt-6 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                 {partnerTab === 'DRIVER'
-                  ? 'Partner with ProDrivers as a professional driver.'
+                  ? 'Partner with Moura as a professional driver.'
                   : 'List your vehicles for approved daily and weekly rentals.'}
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-300">
@@ -906,7 +906,7 @@ export function HomePage() {
                   src={partnerTab === 'DRIVER' ? HERO_IMAGE : IMG_SUV}
                   alt={
                     partnerTab === 'DRIVER'
-                      ? 'Professional driver working with ProDrivers'
+                      ? 'Professional driver working with Moura'
                       : 'Partner vehicle ready for rental listings'
                   }
                   loading="lazy"
@@ -927,7 +927,7 @@ export function HomePage() {
               Customer reviews
             </h2>
             <p className="mt-2 text-base text-slate-600">
-              Verified feedback submitted by customers after completed trips on ProDrivers.
+              Verified feedback submitted by customers after completed trips on Moura.
             </p>
           </div>
 
@@ -944,7 +944,7 @@ export function HomePage() {
             <div className="mt-8">
               <EmptyState
                 title="Verified customer reviews will appear here"
-                description="ProDrivers only displays genuine reviews submitted by customers after completing and rating a booked trip. Complete a booking to leave the first verified review."
+                description="Moura only displays genuine reviews submitted by customers after completing and rating a booked trip. Complete a booking to leave the first verified review."
                 action={
                   <Link to="/book">
                     <Button variant="secondary" size="sm">

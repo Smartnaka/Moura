@@ -333,7 +333,7 @@ export function NotificationsPanel() {
           Alert Preferences
         </h2>
         <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
-          Choose which ProDrivers notifications and emails are sent to your account.
+          Choose which Moura notifications and emails are sent to your account.
         </p>
 
         <form onSubmit={handleSavePreferences} className="mt-5 space-y-4">

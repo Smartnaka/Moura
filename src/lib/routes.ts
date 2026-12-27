@@ -34,7 +34,7 @@ export interface LoginUrlOptions {
 
 export const AUTH_ROUTES = ['/login', '/register', '/reset-password'] as const;
 
-const DUMMY_ORIGIN = 'https://prodrivers.local';
+const DUMMY_ORIGIN = 'https://moura.local';
 const MAX_REDIRECT_LENGTH = 2048;
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/;
 
@@ -130,6 +130,25 @@ export function isWorkspacePath(path: string): boolean {
     matchesRoutePrefix(normalized, '/dashboard') ||
     matchesRoutePrefix(normalized, '/admin') ||
     matchesRoutePrefix(normalized, '/onboarding')
+  );
+}
+
+export function isServiceAppPath(path: string): boolean {
+  const normalized = normalizePathname(path);
+  return (
+    normalized === '/drivers/app' ||
+    normalized === '/cars/app' ||
+    normalized === '/book/app'
+  );
+}
+
+export function isServiceEntryPath(path: string): boolean {
+  const normalized = normalizePathname(path);
+  return (
+    normalized === '/drivers' ||
+    normalized === '/cars' ||
+    normalized === '/book' ||
+    isServiceAppPath(normalized)
   );
 }
 

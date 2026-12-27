@@ -98,7 +98,7 @@ const PROCESS_STEPS = [
     step: '04',
     title: 'Confirm & pay with Paystack',
     description:
-      'Lock in dispatch immediately via Paystack checkout and track every milestone in your ProDriversNG dashboard.',
+      'Lock in dispatch immediately via Paystack checkout and track every milestone in your Moura dashboard.',
   },
 ];
 
@@ -125,7 +125,7 @@ export function BookRideMarketingPage() {
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-emerald-300">
-              ProDriversNG · Ride & Fleet Booking
+              Moura · Ride & Fleet Booking
             </p>
             <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.08] [text-wrap:balance]">
               Book a driver, a rental car, or a complete chauffeur-driven ride.
