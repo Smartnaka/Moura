@@ -1,4 +1,18 @@
-export type UserRole = 'CUSTOMER' | 'DRIVER' | 'VEHICLE_OWNER' | 'ADMIN';
+export const VALID_USER_ROLES = [
+  'CUSTOMER',
+  'DRIVER',
+  'VEHICLE_OWNER',
+  'ADMIN',
+] as const;
+
+export type UserRole = (typeof VALID_USER_ROLES)[number];
+
+export function isValidUserRole(value: unknown): value is UserRole {
+  return (
+    typeof value === 'string' &&
+    (VALID_USER_ROLES as readonly string[]).includes(value)
+  );
+}
 
 export interface RouteAuthUser {
   role: UserRole;
@@ -66,8 +80,15 @@ export function getDashboardRoute(role: UserRole): string {
   return DASHBOARD_ROUTES[role] ?? '/dashboard';
 }
 
+export function getDashboardTabRoute(role: UserRole, tab: string): string {
+  const base = getDashboardRoute(role);
+  const normalized = tab.trim().toLowerCase();
+  if (!normalized) return base;
+  return `${base}?tab=${encodeURIComponent(normalized)}`;
+}
+
 export function getDashboardSettingsRoute(role: UserRole): string {
-  return `${getDashboardRoute(role)}?tab=settings`;
+  return getDashboardTabRoute(role, 'settings');
 }
 
 export function getDashboardLabel(role: UserRole): string {

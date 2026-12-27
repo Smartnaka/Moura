@@ -6,12 +6,18 @@ import {
   CreditCard,
   MessageSquareWarning,
   Search,
-  Settings,
   Star,
   UserCheck,
 } from 'lucide-react';
 import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
-import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
+import { DashboardShell } from '../components/DashboardShell';
+import {
+  MetricCard,
+  WorkspaceAlert,
+  WorkspaceSkeleton,
+  buildRoleNavItems,
+  getRoleSectionLabel,
+} from '../components/workspace';
 import {
   Button,
   Card,
@@ -269,32 +275,19 @@ export function CustomerDashboard() {
   const firstName = user?.fullName.split(' ')[0] || 'there';
   const showBookingsEmpty = !loading && tab === 'BOOKINGS' && bookings.length === 0;
 
-  const navItems: DashboardNavItem[] = [
-    {
-      id: 'BOOKINGS',
-      label: 'Bookings',
-      icon: Car,
-      badge: upcomingBookings.length > 0 ? upcomingBookings.length : undefined,
-    },
-    {
-      id: 'PAYMENTS',
-      label: 'Payments',
-      icon: CreditCard,
-      badge: payments.length > 0 ? payments.length : undefined,
-    },
-    { id: 'SETTINGS', label: 'Account Settings', icon: Settings },
-  ];
+  const paidTotalNgn = payments
+    .filter((p) => ['PAID', 'SUCCESS', 'VERIFIED', 'COMPLETED'].includes(p.status.toUpperCase()))
+    .reduce((sum, p) => sum + (p.amountNgn || 0), 0);
 
-  const sectionLabels: Record<CustomerTab, string> = {
-    BOOKINGS: 'Bookings',
-    PAYMENTS: 'Payments',
-    SETTINGS: 'Account Settings',
-  };
+  const navItems = buildRoleNavItems('CUSTOMER', {
+    BOOKINGS: upcomingBookings.length > 0 ? upcomingBookings.length : undefined,
+    PAYMENTS: payments.length > 0 ? payments.length : undefined,
+  });
 
   return (
     <DashboardShell
       workspaceLabel={getWorkspaceLabel('CUSTOMER')}
-      sectionLabel={sectionLabels[tab]}
+      sectionLabel={getRoleSectionLabel('CUSTOMER', tab)}
       title={`Welcome back, ${firstName}`}
       subtitle="Manage your Lagos driver hires, rentals, and Naira receipts."
       navItems={navItems}
@@ -359,19 +352,24 @@ export function CustomerDashboard() {
 
       {/* Feedback Banners */}
       {banner ? (
-        <div
-          role="status"
-          className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-        >
-          {banner}
-        </div>
+        <WorkspaceAlert variant="success" message={banner} className="mt-5 mb-0" />
       ) : null}
       {error ? (
-        <div
-          role="alert"
-          className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {error}
+        <WorkspaceAlert
+          variant="error"
+          message={error}
+          onRetry={loadData}
+          className="mt-5 mb-0"
+        />
+      ) : null}
+
+      {/* Summary Metrics (derived strictly from loaded bookings & payments) */}
+      {!loading && tab !== 'SETTINGS' ? (
+        <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <MetricCard label="Total Bookings" value={bookings.length} />
+          <MetricCard label="Upcoming / Active" value={upcomingBookings.length} />
+          <MetricCard label="Completed Trips" value={completedBookings.length} />
+          <MetricCard label="Verified Paid" value={formatNaira(paidTotalNgn)} />
         </div>
       ) : null}
 
@@ -379,12 +377,7 @@ export function CustomerDashboard() {
       <div className="mt-5">
         {tab === 'BOOKINGS' ? (
           loading ? (
-            <Card className="p-5">
-              <div className="space-y-3">
-                <div className="h-5 w-40 animate-pulse rounded bg-[var(--pd-surface-muted)]" />
-                <div className="h-16 animate-pulse rounded-lg bg-[var(--pd-surface-muted)]" />
-              </div>
-            </Card>
+            <WorkspaceSkeleton rows={3} />
           ) : bookings.length === 0 ? (
             <Card className="px-5 py-8 text-center sm:px-8 sm:py-10">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--pd-primary-soft)] text-[var(--pd-primary)]">

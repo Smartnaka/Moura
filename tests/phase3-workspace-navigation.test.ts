@@ -86,35 +86,43 @@ test('BookingDetailsPage and OnboardingPage eliminate dead and bouncing sidebar 
 
 test('DashboardShell enforces --pd-* tokens, role-aware marketplace links, accessibility, and sole logout entry', () => {
   const shellSrc = readRepoFile('src/components/DashboardShell.tsx');
+  const workspaceDir = path.resolve(process.cwd(), 'src/components/workspace');
+  const workspaceSrc = fs
+    .readdirSync(workspaceDir)
+    .filter((file) => /\.(ts|tsx)$/.test(file))
+    .map((file) => fs.readFileSync(path.join(workspaceDir, file), 'utf8'))
+    .join('\n');
+  const composedSrc = `${shellSrc}\n${workspaceSrc}`;
 
   // Shared branding and tokens
-  assert.match(shellSrc, /<ProDriversLogo \/>/);
-  assert.match(shellSrc, /--pd-primary/);
-  assert.match(shellSrc, /--pd-surface/);
-  assert.match(shellSrc, /--pd-border/);
-  assert.doesNotMatch(shellSrc, /#111315/);
-  assert.doesNotMatch(shellSrc, /#F5F6F8/);
+  assert.match(composedSrc, /<ProDriversLogo \/>/);
+  assert.match(composedSrc, /--pd-primary/);
+  assert.match(composedSrc, /--pd-surface/);
+  assert.match(composedSrc, /--pd-border/);
+  assert.doesNotMatch(composedSrc, /#111315/);
+  assert.doesNotMatch(composedSrc, /#F5F6F8/);
 
   // Role-aware marketplace links & onboarding guide suppression on /onboarding
-  assert.match(shellSrc, /const showCustomerBookingLinks = user\?\.role === 'CUSTOMER';/);
+  assert.match(composedSrc, /getMarketplaceLinks/);
+  assert.match(composedSrc, /if \(role === 'CUSTOMER'\)/);
   assert.match(shellSrc, /!onOnboardingPage/);
-  assert.match(shellSrc, /Public Marketplace/);
+  assert.match(composedSrc, /Public Marketplace/);
 
   // Accessibility contracts
-  assert.match(shellSrc, /role="dialog"/);
-  assert.match(shellSrc, /aria-modal="true"/);
-  assert.match(shellSrc, /aria-expanded=\{mobileMenuOpen\}/);
-  assert.match(shellSrc, /aria-expanded=\{notifOpen\}/);
-  assert.match(shellSrc, /aria-current=\{isActive \? 'page' : undefined\}/);
-  assert.match(shellSrc, /addEventListener\('touchstart'/);
-  assert.match(shellSrc, /event\.key !== 'Escape'/);
-  assert.match(shellSrc, /document\.body\.style\.overflow = 'hidden'/);
+  assert.match(composedSrc, /role="dialog"/);
+  assert.match(composedSrc, /aria-modal="true"/);
+  assert.match(composedSrc, /aria-expanded=\{mobileMenuOpen\}/);
+  assert.match(composedSrc, /aria-expanded=\{open\}/);
+  assert.match(composedSrc, /aria-current=\{isActive \? 'page' : undefined\}/);
+  assert.match(composedSrc, /addEventListener\('touchstart'/);
+  assert.match(composedSrc, /event\.key !== 'Escape'/);
+  assert.match(composedSrc, /document\.body\.style\.overflow = 'hidden'/);
 
   // Sole logout entry remains AccountMenu
-  assert.match(shellSrc, /<AccountMenu/);
-  assert.doesNotMatch(shellSrc, /\blogout\s*\(/);
-  assert.doesNotMatch(shellSrc, /\bLogOut\b/);
-  assert.doesNotMatch(shellSrc, /Sign [Oo]ut/);
+  assert.match(composedSrc, /<AccountMenu/);
+  assert.doesNotMatch(composedSrc, /\blogout\s*\(/);
+  assert.doesNotMatch(composedSrc, /\bLogOut\b/);
+  assert.doesNotMatch(composedSrc, /Sign [Oo]ut/);
 });
 
 test('Footer dashboard link is role-aware when authenticated', () => {

@@ -238,19 +238,33 @@ test('Navbar and DashboardShell share AccountMenu without duplicated account dro
   assert.doesNotMatch(navbarSrc, /Sign [Oo]ut/);
 
   const shellSrc = readRepoFile('src/components/DashboardShell.tsx');
-  assert.match(shellSrc, /import \{ AccountMenu \} from '\.\/AccountMenu';/);
-  assert.match(shellSrc, /<AccountMenu[\s\S]*isWorkspace[\s\S]*hideNameOnMobile/);
-  assert.doesNotMatch(shellSrc, /role="menu"/);
-  assert.doesNotMatch(shellSrc, /profileOpen/);
-  assert.doesNotMatch(shellSrc, /profileRef/);
-  assert.doesNotMatch(shellSrc, /Dashboard Overview/);
-  assert.doesNotMatch(shellSrc, /Setup Checklist/);
-  assert.doesNotMatch(shellSrc, /\blogout\s*\(/);
-  assert.doesNotMatch(shellSrc, /\bisSigningOut\b/);
-  assert.doesNotMatch(shellSrc, /\bhandleSignOut\b/);
-  assert.doesNotMatch(shellSrc, /\bLogOut\b/);
-  assert.doesNotMatch(shellSrc, /Sign [Oo]ut/);
+  const headerSrc = readRepoFile('src/components/workspace/DashboardHeader.tsx');
+  const workspaceDir = path.resolve(process.cwd(), 'src/components/workspace');
+  const workspaceFiles = fs
+    .readdirSync(workspaceDir)
+    .filter((file) => /\.(ts|tsx)$/.test(file))
+    .map((file) => ({
+      file,
+      src: fs.readFileSync(path.join(workspaceDir, file), 'utf8'),
+    }));
+
+  assert.match(shellSrc, /<DashboardHeader/);
+  assert.match(headerSrc, /import \{ AccountMenu \} from '\.\.\/AccountMenu';/);
+  assert.match(headerSrc, /<AccountMenu[\s\S]*isWorkspace[\s\S]*hideNameOnMobile/);
   assert.match(shellSrc, /!user\.onboardingCompleted/);
+
+  for (const target of [{ file: 'src/components/DashboardShell.tsx', src: shellSrc }, ...workspaceFiles]) {
+    assert.doesNotMatch(target.src, /role="menu"/, `${target.file} must not duplicate account menu`);
+    assert.doesNotMatch(target.src, /profileOpen/, `${target.file} must not hold profileOpen state`);
+    assert.doesNotMatch(target.src, /profileRef/, `${target.file} must not hold profileRef`);
+    assert.doesNotMatch(target.src, /Dashboard Overview/, `${target.file} must not duplicate Dashboard Overview`);
+    assert.doesNotMatch(target.src, /Setup Checklist/, `${target.file} must not duplicate Setup Checklist`);
+    assert.doesNotMatch(target.src, /\blogout\s*\(/, `${target.file} must not call logout()`);
+    assert.doesNotMatch(target.src, /\bisSigningOut\b/, `${target.file} must not manage isSigningOut`);
+    assert.doesNotMatch(target.src, /\bhandleSignOut\b/, `${target.file} must not define handleSignOut`);
+    assert.doesNotMatch(target.src, /\bLogOut\b/, `${target.file} must not import/use LogOut icon`);
+    assert.doesNotMatch(target.src, /Sign [Oo]ut/, `${target.file} must not render Sign out copy`);
+  }
 
   // AuthContext logout remains protected against concurrent calls and errors
   const authSrc = readRepoFile('src/context/AuthContext.tsx');

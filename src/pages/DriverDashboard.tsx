@@ -1,22 +1,23 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Calendar,
-  CalendarOff,
   Check,
-  DollarSign,
   FileCheck2,
-  LayoutDashboard,
-  Settings,
   ShieldAlert,
   Trash2,
   Upload,
-  UserCheck,
   X,
 } from 'lucide-react';
 import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
-import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
+import { DashboardShell } from '../components/DashboardShell';
 import { DocumentPreviewModal } from '../components/DocumentPreviewModal';
+import {
+  MetricCard,
+  WorkspaceAlert,
+  WorkspaceSkeleton,
+  buildRoleNavItems,
+  getRoleSectionLabel,
+} from '../components/workspace';
 import {
   Button,
   Card,
@@ -377,33 +378,14 @@ export function DriverDashboard() {
     (completionSteps.filter(Boolean).length / completionSteps.length) * 100
   );
 
-  const navItems: DashboardNavItem[] = [
-    { id: 'OVERVIEW', label: 'Overview', icon: LayoutDashboard },
-    {
-      id: 'JOBS',
-      label: 'Jobs & Assignments',
-      icon: Calendar,
-      badge: pendingRequests.length > 0 ? pendingRequests.length : undefined,
-    },
-    { id: 'AVAILABILITY', label: 'Availability', icon: CalendarOff },
-    { id: 'EARNINGS', label: 'Earnings', icon: DollarSign },
-    { id: 'PROFILE', label: 'Profile & Docs', icon: UserCheck },
-    { id: 'SETTINGS', label: 'Account Settings', icon: Settings },
-  ];
-
-  const sectionLabels: Record<DriverTab, string> = {
-    OVERVIEW: 'Overview',
-    JOBS: 'Jobs & Assignments',
-    AVAILABILITY: 'Availability',
-    EARNINGS: 'Earnings',
-    PROFILE: 'Profile & Verification',
-    SETTINGS: 'Account Settings',
-  };
+  const navItems = buildRoleNavItems('DRIVER', {
+    JOBS: pendingRequests.length > 0 ? pendingRequests.length : undefined,
+  });
 
   return (
     <DashboardShell
       workspaceLabel={getWorkspaceLabel('DRIVER')}
-      sectionLabel={sectionLabels[tab]}
+      sectionLabel={getRoleSectionLabel('DRIVER', tab)}
       title={`Driver Console · ${profile?.fullName || user?.fullName || ''}`}
       subtitle="Manage assignments, availability windows, verification documents, and verified payouts."
       navItems={navItems}
@@ -415,7 +397,7 @@ export function DriverDashboard() {
             aria-label="Driver availability status"
             value={availabilityStatus}
             onChange={(e) => handleQuickAvailability(e.target.value)}
-            className="h-9 py-1.5 text-xs bg-white w-36"
+            className="h-9 w-36 bg-[var(--pd-surface)] py-1.5 text-xs"
           >
             <option value="AVAILABLE">Available</option>
             <option value="BUSY">Busy</option>
@@ -424,19 +406,13 @@ export function DriverDashboard() {
         </div>
       }
     >
-      {message ? (
-        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
-          {message}
-        </div>
-      ) : null}
+      {message ? <WorkspaceAlert variant="success" message={message} /> : null}
       {error ? (
-        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-          {error}
-        </div>
+        <WorkspaceAlert variant="error" message={error} onRetry={loadDriver} />
       ) : null}
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <WorkspaceSkeleton rows={4} />
       ) : tab === 'OVERVIEW' ? (
         <div className="space-y-6">
           {/* Verification Status Banner */}
@@ -447,12 +423,12 @@ export function DriverDashboard() {
                   <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-display text-sm font-semibold text-[#111315]">
+                      <p className="font-display text-sm font-semibold text-[var(--pd-ink)]">
                         Verification Status:
                       </p>
                       <StatusText status={profile?.verificationStatus || 'PENDING'} />
                     </div>
-                    <p className="mt-1 text-xs text-slate-700">
+                    <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
                       Submit your FRSC Driver’s Licence, LASDRI certificate, and NIN. Only verified drivers appear in public marketplace search and can accept confirmed bookings.
                     </p>
                   </div>
@@ -472,15 +448,15 @@ export function DriverDashboard() {
           <Card className="p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-slate-500">
-                  Driver Readiness · <span className="font-mono">{completionPct}%</span>
+                <p className="text-xs font-medium text-[var(--pd-ink-muted)]">
+                  Driver Readiness · <span className="font-mono tabular-nums">{completionPct}%</span>
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <StatusText status={profile?.verificationStatus || 'PENDING'} />
-                  <span className="text-xs text-slate-400">·</span>
+                  <span className="text-xs text-[var(--pd-ink-subtle)]">·</span>
                   <StatusText status={availabilityStatus} />
-                  <span className="text-xs text-slate-400">·</span>
-                  <span className="text-xs text-slate-600">{profile?.location}</span>
+                  <span className="text-xs text-[var(--pd-ink-subtle)]">·</span>
+                  <span className="text-xs text-[var(--pd-ink-muted)]">{profile?.location}</span>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -489,10 +465,10 @@ export function DriverDashboard() {
                     key={st}
                     type="button"
                     onClick={() => handleQuickAvailability(st)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                       availabilityStatus === st
-                        ? 'bg-[#111315] text-white'
-                        : 'bg-[#F5F6F8] text-slate-700 hover:bg-slate-200/70'
+                        ? 'bg-[var(--pd-primary)] text-white'
+                        : 'bg-[var(--pd-surface-muted)] text-[var(--pd-ink-muted)] hover:text-[var(--pd-ink)]'
                     }`}
                   >
                     {getStatusLabel(st)}
@@ -504,52 +480,41 @@ export function DriverDashboard() {
 
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Completed Earnings</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(completedEarningsNgn)}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Pending / Active Earnings</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(pendingEarningsNgn)}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Completed Jobs</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {completedJobsCount}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Upcoming Assignments</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {upcomingAssignments.length}
-              </p>
-            </Card>
+            <MetricCard
+              label="Completed Earnings"
+              value={formatNaira(completedEarningsNgn)}
+            />
+            <MetricCard
+              label="Pending / Active Earnings"
+              value={formatNaira(pendingEarningsNgn)}
+            />
+            <MetricCard label="Completed Jobs" value={completedJobsCount} />
+            <MetricCard
+              label="Upcoming Assignments"
+              value={upcomingAssignments.length}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <Card className="p-6 lg:col-span-7">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-semibold text-[#111315]">
+                <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                   Upcoming & Pending Assignments
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab('JOBS')}
-                  className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                  className="cursor-pointer text-xs font-semibold text-[var(--pd-primary)] hover:underline"
                 >
                   Open Jobs
                 </button>
               </div>
               {upcomingAssignments.length === 0 && pendingRequests.length === 0 ? (
-                <p className="mt-4 text-xs text-slate-500">
+                <p className="mt-4 text-xs text-[var(--pd-ink-muted)]">
                   No upcoming assignments yet. Keep your availability set to Available.
                 </p>
               ) : (
-                <div className="mt-4 divide-y divide-slate-100">
+                <div className="mt-4 divide-y divide-[var(--pd-border)]">
                   {[...pendingRequests, ...upcomingAssignments]
                     .slice(0, 4)
                     .map((b) => (
@@ -561,16 +526,16 @@ export function DriverDashboard() {
                           <div className="flex items-center gap-2">
                             <Link
                               to={`/dashboard/bookings/${b.id}`}
-                              className="font-mono text-xs font-semibold text-[#111315] hover:text-emerald-700"
+                              className="font-mono text-xs font-semibold text-[var(--pd-ink)] hover:text-[var(--pd-primary)]"
                             >
                               {b.bookingCode}
                             </Link>
                             <StatusText status={b.status} />
                           </div>
-                          <p className="mt-0.5 text-xs text-slate-600">
+                          <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
                             {b.customerName} · {b.pickupLocation}
                           </p>
-                          <p className="font-mono text-[11px] text-slate-400 tabular-nums">
+                          <p className="font-mono text-[11px] text-[var(--pd-ink-subtle)] tabular-nums">
                             {formatDateTimeFull(b.startDate)}
                           </p>
                         </div>
@@ -587,23 +552,23 @@ export function DriverDashboard() {
 
             <Card className="p-6 lg:col-span-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-semibold text-[#111315]">
+                <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                   Recent Completed Jobs
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab('EARNINGS')}
-                  className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                  className="cursor-pointer text-xs font-semibold text-[var(--pd-primary)] hover:underline"
                 >
                   Earnings
                 </button>
               </div>
               {pastJobs.filter((b) => b.status === 'COMPLETED').length === 0 ? (
-                <p className="mt-4 text-xs text-slate-500">
+                <p className="mt-4 text-xs text-[var(--pd-ink-muted)]">
                   Completed trips and client ratings will appear here.
                 </p>
               ) : (
-                <div className="mt-4 divide-y divide-slate-100">
+                <div className="mt-4 divide-y divide-[var(--pd-border)]">
                   {pastJobs
                     .filter((b) => b.status === 'COMPLETED')
                     .slice(0, 4)
@@ -613,12 +578,12 @@ export function DriverDashboard() {
                         className="flex items-center justify-between gap-2 py-3 text-xs"
                       >
                         <div>
-                          <p className="font-mono font-semibold text-[#111315]">
+                          <p className="font-mono font-semibold text-[var(--pd-ink)]">
                             {b.bookingCode}
                           </p>
-                          <p className="text-slate-500">{b.pickupLocation}</p>
+                          <p className="text-[var(--pd-ink-muted)]">{b.pickupLocation}</p>
                         </div>
-                        <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                        <span className="font-mono font-semibold text-[var(--pd-primary)] tabular-nums">
                           {formatNaira(b.subtotalNgn)}
                         </span>
                       </div>
@@ -630,7 +595,7 @@ export function DriverDashboard() {
         </div>
       ) : tab === 'JOBS' ? (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 w-fit">
+          <div className="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-[var(--pd-border)] bg-[var(--pd-surface)] p-1">
             {[
               { id: 'ALL', label: `All (${bookings.length})` },
               { id: 'PENDING', label: `Pending Requests (${pendingRequests.length})` },
@@ -643,10 +608,10 @@ export function DriverDashboard() {
                 onClick={() =>
                   setJobFilter(f.id as 'ALL' | 'PENDING' | 'UPCOMING' | 'COMPLETED')
                 }
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   jobFilter === f.id
-                    ? 'bg-[#111315] text-white'
-                    : 'text-slate-600 hover:text-[#111315]'
+                    ? 'bg-[var(--pd-primary)] text-white'
+                    : 'text-[var(--pd-ink-muted)] hover:bg-[var(--pd-surface-muted)] hover:text-[var(--pd-ink)]'
                 }`}
               >
                 {f.label}
@@ -668,21 +633,21 @@ export function DriverDashboard() {
                       <div className="flex flex-wrap items-center gap-3">
                         <Link
                           to={`/dashboard/bookings/${b.id}`}
-                          className="font-mono text-sm font-semibold text-[#111315] hover:text-emerald-700"
+                          className="font-mono text-sm font-semibold text-[var(--pd-ink)] hover:text-[var(--pd-primary)]"
                         >
                           {b.bookingCode}
                         </Link>
                         <StatusText status={b.status} />
                         {b.driverDecision ? (
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-[var(--pd-ink-muted)]">
                             · Response: {getStatusLabel(b.driverDecision)}
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-1 text-sm font-medium text-slate-800">
+                      <p className="mt-1 text-sm font-medium text-[var(--pd-ink)]">
                         {b.customerName} · {b.customerPhone}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
                         {b.pickupLocation}
                         {b.destination ? ` → ${b.destination}` : ''} ·{' '}
                         {formatDateTimeFull(b.startDate)}
@@ -691,7 +656,7 @@ export function DriverDashboard() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="mr-2 font-mono text-base font-bold text-[#111315] tabular-nums">
+                      <span className="mr-2 font-mono text-base font-bold text-[var(--pd-ink)] tabular-nums">
                         {formatNaira(b.subtotalNgn)}
                       </span>
                       <Link to={`/dashboard/bookings/${b.id}`}>
@@ -751,10 +716,10 @@ export function DriverDashboard() {
       ) : tab === 'AVAILABILITY' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <Card className="p-6 lg:col-span-5">
-            <h2 className="font-display text-lg font-semibold text-[#111315]">
+            <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
               Dispatch Availability Status
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
               Switch offline when you are unavailable for new customer assignments.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -770,14 +735,14 @@ export function DriverDashboard() {
               ))}
             </div>
 
-            <div className="mt-6 border-t border-slate-100 pt-5">
-              <h3 className="font-display text-base font-semibold text-[#111315]">
+            <div className="mt-6 border-t border-[var(--pd-border)] pt-5">
+              <h3 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                 Block Specific Dates
               </h3>
               <form onSubmit={handleAddBlock} className="mt-3 space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mb-1 block text-xs text-slate-600">Start</label>
+                    <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Start</label>
                     <Input
                       type="date"
                       value={blockStart}
@@ -786,7 +751,7 @@ export function DriverDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-slate-600">End</label>
+                    <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">End</label>
                     <Input
                       type="date"
                       value={blockEnd}
@@ -808,7 +773,7 @@ export function DriverDashboard() {
           </Card>
 
           <Card className="p-6 lg:col-span-7">
-            <h2 className="font-display text-lg font-semibold text-[#111315]">
+            <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
               Scheduled Unavailable Windows ({blocks.length})
             </h2>
             {blocks.length === 0 ? (
@@ -819,18 +784,18 @@ export function DriverDashboard() {
                 />
               </div>
             ) : (
-              <div className="mt-4 divide-y divide-slate-100">
+              <div className="mt-4 divide-y divide-[var(--pd-border)]">
                 {blocks.map((bl) => (
                   <div
                     key={bl.id}
                     className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
                   >
                     <div>
-                      <p className="font-mono font-medium text-[#111315] tabular-nums">
+                      <p className="font-mono font-medium text-[var(--pd-ink)] tabular-nums">
                         {new Date(bl.startDate).toLocaleDateString('en-NG')} –{' '}
                         {new Date(bl.endDate).toLocaleDateString('en-NG')}
                       </p>
-                      <p className="mt-0.5 text-slate-500">{bl.reason}</p>
+                      <p className="mt-0.5 text-[var(--pd-ink-muted)]">{bl.reason}</p>
                     </div>
                     <Button
                       size="sm"
@@ -849,24 +814,15 @@ export function DriverDashboard() {
       ) : tab === 'EARNINGS' ? (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Completed Earnings</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(completedEarningsNgn)}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Pending Escrowed Earnings</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(pendingEarningsNgn)}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Completed Paid Jobs</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {completedJobsCount}
-              </p>
-            </Card>
+            <MetricCard
+              label="Completed Earnings"
+              value={formatNaira(completedEarningsNgn)}
+            />
+            <MetricCard
+              label="Pending Escrowed Earnings"
+              value={formatNaira(pendingEarningsNgn)}
+            />
+            <MetricCard label="Completed Paid Jobs" value={completedJobsCount} />
           </div>
 
           {earningsLedger.length === 0 ? (
@@ -877,7 +833,7 @@ export function DriverDashboard() {
           ) : (
             <Card className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
                   <tr>
                     <th className="px-4 py-3">Booking</th>
                     <th className="px-4 py-3">Paystack Ref</th>
@@ -887,30 +843,33 @@ export function DriverDashboard() {
                     <th className="px-4 py-3">Paid Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--pd-border)]">
                   {earningsLedger.map((item) => (
-                    <tr key={item.bookingId} className="hover:bg-slate-50/70">
+                    <tr
+                      key={item.bookingId}
+                      className="transition-colors hover:bg-[var(--pd-bg)]"
+                    >
                       <td className="px-4 py-3 font-mono text-xs">
                         <Link
                           to={`/dashboard/bookings/${item.bookingId}`}
-                          className="font-semibold text-emerald-700 hover:underline"
+                          className="font-semibold text-[var(--pd-primary)] hover:underline"
                         >
                           {item.bookingCode}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink-muted)]">
                         {item.reference}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-700">
+                      <td className="px-4 py-3 text-xs text-[var(--pd-ink)]">
                         {getStatusLabel(item.serviceType)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold text-[#111315] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono font-semibold text-[var(--pd-ink)] tabular-nums">
                         {formatNaira(item.driverShareNgn)}
                       </td>
                       <td className="px-4 py-3">
                         <StatusText status={item.status} />
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums">
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink-subtle)] tabular-nums">
                         {formatDateTimeFull(item.paidAt)}
                       </td>
                     </tr>
@@ -923,19 +882,19 @@ export function DriverDashboard() {
       ) : tab === 'PROFILE' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <Card className="p-6 lg:col-span-7">
-            <h2 className="font-display text-lg font-semibold text-[#111315]">
+            <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
               Driver Profile, Qualifications & Rates
             </h2>
             <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
-              <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 pb-4">
+              <div className="flex flex-wrap items-center gap-4 border-b border-[var(--pd-border)] pb-4">
                 <SafeImage
                   src={photoUrl}
                   alt={fullName}
                   fallbackType="driver"
-                  className="h-16 w-16 rounded-2xl border border-slate-200 object-cover object-top"
+                  className="h-16 w-16 rounded-2xl border border-[var(--pd-border)] object-cover object-top"
                 />
                 <div className="space-y-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-[#F5F6F8]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                     <Upload className="h-3.5 w-3.5" />
                     <span>Upload Photo</span>
                     <input
@@ -959,8 +918,10 @@ export function DriverDashboard() {
                         key={p.label}
                         type="button"
                         onClick={() => setPhotoUrl(p.url)}
-                        className={`h-8 w-8 overflow-hidden rounded-full border-2 cursor-pointer ${
-                          photoUrl === p.url ? 'border-[#32BB78]' : 'border-transparent'
+                        className={`h-8 w-8 cursor-pointer overflow-hidden rounded-full border-2 ${
+                          photoUrl === p.url
+                            ? 'border-[var(--pd-primary)]'
+                            : 'border-transparent'
                         }`}
                       >
                         <img
@@ -976,7 +937,7 @@ export function DriverDashboard() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Full Name
                   </label>
                   <Input
@@ -986,7 +947,7 @@ export function DriverDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Phone Number
                   </label>
                   <Input
@@ -999,7 +960,7 @@ export function DriverDashboard() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Primary Location
                   </label>
                   <Select
@@ -1014,7 +975,7 @@ export function DriverDashboard() {
                   </Select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Years of Experience
                   </label>
                   <Input
@@ -1028,7 +989,7 @@ export function DriverDashboard() {
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-medium text-slate-700">
+                <p className="mb-2 text-xs font-medium text-[var(--pd-ink)]">
                   Qualifications & Categories
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -1045,10 +1006,10 @@ export function DriverDashboard() {
                               : [...prev, cat]
                           )
                         }
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                        className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                           active
-                            ? 'border-[#111315] bg-[#111315] text-white'
-                            : 'border-slate-200 bg-white text-slate-700'
+                            ? 'border-[var(--pd-primary)] bg-[var(--pd-primary)] text-white'
+                            : 'border-[var(--pd-border)] bg-[var(--pd-surface)] text-[var(--pd-ink-muted)] hover:text-[var(--pd-ink)]'
                         }`}
                       >
                         {cat}
@@ -1059,7 +1020,7 @@ export function DriverDashboard() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Languages Spoken (comma-separated)
                 </label>
                 <Input
@@ -1069,7 +1030,7 @@ export function DriverDashboard() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Professional Biography
                 </label>
                 <Textarea
@@ -1081,7 +1042,7 @@ export function DriverDashboard() {
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Hourly (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Hourly (₦)</label>
                   <Input
                     type="number"
                     value={hourlyRateNgn}
@@ -1089,7 +1050,7 @@ export function DriverDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Daily (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Daily (₦)</label>
                   <Input
                     type="number"
                     value={dailyRateNgn}
@@ -1097,7 +1058,7 @@ export function DriverDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Weekly (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Weekly (₦)</label>
                   <Input
                     type="number"
                     value={weeklyRateNgn}
@@ -1105,7 +1066,7 @@ export function DriverDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Monthly (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Monthly (₦)</label>
                   <Input
                     type="number"
                     value={monthlyRateNgn}
@@ -1122,12 +1083,12 @@ export function DriverDashboard() {
 
           <Card className="p-6 lg:col-span-5">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-[#111315]">
+              <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                 Verification Documents
               </h2>
               <StatusText status={profile?.verificationStatus || 'PENDING'} />
             </div>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
               Upload your FRSC Driver’s Licence, LASDRI certificate, NIN, and Police Background Clearance.
             </p>
 
@@ -1145,7 +1106,7 @@ export function DriverDashboard() {
                 required
               />
               <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-[#F5F6F8]">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                   <FileCheck2 className="h-3.5 w-3.5" />
                   <span>{docFileUrl ? 'File Attached' : 'Attach Scan (Optional)'}</span>
                   <input
@@ -1169,9 +1130,9 @@ export function DriverDashboard() {
               </div>
             </form>
 
-            <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100">
+            <div className="mt-5 divide-y divide-[var(--pd-border)] border-t border-[var(--pd-border)]">
               {documents.length === 0 ? (
-                <p className="py-4 text-xs text-slate-500">
+                <p className="py-4 text-xs text-[var(--pd-ink-muted)]">
                   No documents submitted yet.
                 </p>
               ) : (
@@ -1181,10 +1142,10 @@ export function DriverDashboard() {
                     className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
                   >
                     <div>
-                      <p className="font-medium text-[#111315]">
+                      <p className="font-medium text-[var(--pd-ink)]">
                         {d.docType.replace(/_/g, ' ')}
                       </p>
-                      <p className="font-mono text-slate-500">
+                      <p className="font-mono text-[var(--pd-ink-muted)]">
                         {d.maskedDocumentNumber}
                       </p>
                     </div>

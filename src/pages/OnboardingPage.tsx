@@ -10,8 +10,8 @@ import {
   Upload,
   UserCheck,
 } from 'lucide-react';
-import { AuthFormError } from '../components/auth/AuthFormError';
 import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
+import { WorkspaceAlert, WorkspaceSkeleton } from '../components/workspace';
 import {
   Button,
   Card,
@@ -615,34 +615,34 @@ export function OnboardingPage() {
     >
       {/* Progress Bar */}
       <Card className="mb-6 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[var(--pd-ink-muted)]">
           <span>
             Setup Progress · Step {step} of {totalSteps}
           </span>
-          <span className="font-mono tabular-nums text-[#111315]">
+          <span className="font-mono text-[var(--pd-ink)] tabular-nums">
             {Math.round((step / totalSteps) * 100)}%
           </span>
         </div>
-        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[var(--pd-surface-muted)]">
           <div
-            className="h-full rounded-full bg-[#32BB78] transition-all duration-200"
+            className="h-full rounded-full bg-[var(--pd-primary)] transition-all duration-200"
             style={{ width: `${Math.round((step / totalSteps) * 100)}%` }}
           />
         </div>
       </Card>
 
-      <AuthFormError variant="success" message={message} className="mb-5" />
-      <AuthFormError message={error} className="mb-5" />
+      {message ? <WorkspaceAlert variant="success" message={message} /> : null}
+      {error ? <WorkspaceAlert variant="error" message={error} /> : null}
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-white border border-slate-200" />
+        <WorkspaceSkeleton rows={3} />
       ) : role === 'CUSTOMER' ? (
         step === 1 ? (
           <Card className="p-6 sm:p-8">
-            <h2 className="font-display text-lg font-semibold text-[#111315]">
+            <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
               Confirm Your Contact & Default Lagos Pickup
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
               Your details pre-fill every driver or car reservation automatically.
             </p>
 
@@ -652,10 +652,10 @@ export function OnboardingPage() {
                   src={avatarUrl || null}
                   alt={fullName}
                   fallbackType="driver"
-                  className="h-16 w-16 rounded-full border border-slate-200 object-cover object-top"
+                  className="h-16 w-16 rounded-full border border-[var(--pd-border)] object-cover object-top"
                 />
                 <div className="space-y-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-[#F5F6F8]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                     <Upload className="h-3.5 w-3.5" />
                     <span>Upload Profile Photo</span>
                     <input
@@ -679,8 +679,10 @@ export function OnboardingPage() {
                         key={p.label}
                         type="button"
                         onClick={() => setAvatarUrl(p.url)}
-                        className={`h-8 w-8 overflow-hidden rounded-full border-2 cursor-pointer ${
-                          avatarUrl === p.url ? 'border-[#32BB78]' : 'border-transparent'
+                        className={`h-8 w-8 cursor-pointer overflow-hidden rounded-full border-2 ${
+                          avatarUrl === p.url
+                            ? 'border-[var(--pd-primary)]'
+                            : 'border-transparent'
                         }`}
                       >
                         <img
@@ -696,7 +698,7 @@ export function OnboardingPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Full Name
                   </label>
                   <Input
@@ -706,7 +708,7 @@ export function OnboardingPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Phone Number
                   </label>
                   <Input
@@ -716,7 +718,7 @@ export function OnboardingPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Default Pickup Area
                   </label>
                   <Select
@@ -740,11 +742,11 @@ export function OnboardingPage() {
           </Card>
         ) : (
           <Card className="p-8 text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" />
-            <h2 className="mt-4 font-display text-2xl font-bold text-[#111315]">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-[var(--pd-primary)]" />
+            <h2 className="mt-4 font-display text-2xl font-bold text-[var(--pd-ink)]">
               Your Customer Account is Ready
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--pd-ink-muted)]">
               You can now reserve vetted professional drivers, self-drive sedans, or chauffeur-driven SUVs across Lagos.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -760,10 +762,10 @@ export function OnboardingPage() {
       ) : role === 'DRIVER' ? (
         step === 1 ? (
           <Card className="p-6 sm:p-8">
-            <h2 className="font-display text-lg font-semibold text-[#111315]">
+            <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
               1. Driver Identity, Base & Experience
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
               Clients review your portrait, Lagos base area, and driving tenure before sending a booking request.
             </p>
 
@@ -773,10 +775,10 @@ export function OnboardingPage() {
                   src={avatarUrl || driverProfile?.photoUrl || null}
                   alt={fullName}
                   fallbackType="driver"
-                  className="h-20 w-20 rounded-2xl border border-slate-200 object-cover object-top"
+                  className="h-20 w-20 rounded-2xl border border-[var(--pd-border)] object-cover object-top"
                 />
                 <div className="space-y-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-[#F5F6F8]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                     <Upload className="h-3.5 w-3.5" />
                     <span>Upload Driver Photo</span>
                     <input
@@ -800,8 +802,10 @@ export function OnboardingPage() {
                         key={p.label}
                         type="button"
                         onClick={() => setAvatarUrl(p.url)}
-                        className={`h-8 w-8 overflow-hidden rounded-full border-2 cursor-pointer ${
-                          avatarUrl === p.url ? 'border-[#32BB78]' : 'border-transparent'
+                        className={`h-8 w-8 cursor-pointer overflow-hidden rounded-full border-2 ${
+                          avatarUrl === p.url
+                            ? 'border-[var(--pd-primary)]'
+                            : 'border-transparent'
                         }`}
                       >
                         <img
@@ -817,7 +821,7 @@ export function OnboardingPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Full Name
                   </label>
                   <Input
@@ -827,7 +831,7 @@ export function OnboardingPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Phone Number
                   </label>
                   <Input
@@ -840,7 +844,7 @@ export function OnboardingPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Primary Lagos Location
                   </label>
                   <Select
@@ -855,7 +859,7 @@ export function OnboardingPage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Years of Professional Driving Experience
                   </label>
                   <Input
@@ -879,16 +883,16 @@ export function OnboardingPage() {
           </Card>
         ) : step === 2 ? (
           <Card className="p-6 sm:p-8">
-            <h2 className="font-display text-lg font-semibold text-[#111315]">
+            <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
               2. Qualifications, Biography & Naira Rates
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
               Select the service categories you specialize in and set your standard Naira rates.
             </p>
 
             <form onSubmit={handleDriverStep2} className="mt-6 space-y-5">
               <div>
-                <p className="mb-2 text-xs font-medium text-slate-700">
+                <p className="mb-2 text-xs font-medium text-[var(--pd-ink)]">
                   Driving Categories
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -899,10 +903,10 @@ export function OnboardingPage() {
                         key={cat}
                         type="button"
                         onClick={() => toggleCategory(cat)}
-                        className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`cursor-pointer rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                           selected
-                            ? 'border-[#111315] bg-[#111315] text-white'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-[#F5F6F8]'
+                            ? 'border-[var(--pd-primary)] bg-[var(--pd-primary)] text-white'
+                            : 'border-[var(--pd-border)] bg-[var(--pd-surface)] text-[var(--pd-ink-muted)] hover:bg-[var(--pd-surface-muted)] hover:text-[var(--pd-ink)]'
                         }`}
                       >
                         {cat}
@@ -913,7 +917,7 @@ export function OnboardingPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Languages Spoken (comma-separated)
                 </label>
                 <Input
@@ -924,7 +928,7 @@ export function OnboardingPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Profile Description
                 </label>
                 <Textarea
@@ -938,7 +942,7 @@ export function OnboardingPage() {
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Hourly (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Hourly (₦)</label>
                   <Input
                     type="number"
                     min={1000}
@@ -947,7 +951,7 @@ export function OnboardingPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Daily (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Daily (₦)</label>
                   <Input
                     type="number"
                     min={5000}
@@ -956,7 +960,7 @@ export function OnboardingPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Weekly (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Weekly (₦)</label>
                   <Input
                     type="number"
                     min={20000}
@@ -965,7 +969,7 @@ export function OnboardingPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-600">Monthly (₦)</label>
+                  <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Monthly (₦)</label>
                   <Input
                     type="number"
                     min={80000}
@@ -990,10 +994,10 @@ export function OnboardingPage() {
           <Card className="p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#111315]">
+                <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                   3. Driver’s Licence & Verification Documents
                 </h2>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
                   Submit your FRSC Driver’s Licence, LASDRI certificate, or NIN. Profile status remains pending until reviewed by ProDrivers Operations.
                 </p>
               </div>
@@ -1010,7 +1014,7 @@ export function OnboardingPage() {
             <form onSubmit={handleDriverSubmitDoc} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Document Type
                   </label>
                   <Select value={docType} onChange={(e) => setDocType(e.target.value)}>
@@ -1021,7 +1025,7 @@ export function OnboardingPage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                     Document / Licence Number
                   </label>
                   <Input
@@ -1034,11 +1038,11 @@ export function OnboardingPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Upload Scan or Photo (optional, PNG/JPEG/PDF under 600KB)
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-[#F5F6F8]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                     <FileCheck2 className="h-3.5 w-3.5" />
                     <span>{docFileUrl ? 'File Attached' : 'Attach Document File'}</span>
                     <input
@@ -1063,7 +1067,7 @@ export function OnboardingPage() {
               </div>
             </form>
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pd-border)] pt-5">
               <Button type="button" variant="outline" onClick={() => setStep(2)}>
                 Back
               </Button>
@@ -1081,17 +1085,17 @@ export function OnboardingPage() {
         )
       ) : step === 1 ? (
         <Card className="p-6 sm:p-8">
-          <h2 className="font-display text-lg font-semibold text-[#111315]">
+          <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
             1. Fleet Partner Contact & Base
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
             Confirm your primary contact details for rental booking alerts and payout records.
           </p>
 
           <form onSubmit={handleOwnerStep1} className="mt-6 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Full Name
                 </label>
                 <Input
@@ -1101,7 +1105,7 @@ export function OnboardingPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Contact Phone
                 </label>
                 <Input
@@ -1111,7 +1115,7 @@ export function OnboardingPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Primary Fleet Location
                 </label>
                 <Select
@@ -1137,10 +1141,10 @@ export function OnboardingPage() {
         <Card className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#111315]">
+              <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                 2. Register Your First Vehicle
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
                 Vehicles added now are submitted with Pending approval status until verified by ProDrivers Operations. Registered vehicles: <strong className="font-mono tabular-nums">{vehiclesCount}</strong>.
               </p>
             </div>
@@ -1212,7 +1216,7 @@ export function OnboardingPage() {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-medium text-slate-700">
+              <p className="mb-2 text-xs font-medium text-[var(--pd-ink)]">
                 Vehicle Photo
               </p>
               <div className="flex flex-wrap items-center gap-4">
@@ -1220,10 +1224,10 @@ export function OnboardingPage() {
                   src={vehicleImageUrl}
                   alt="Vehicle preview"
                   fallbackType="car"
-                  className="h-20 w-32 rounded-xl border border-slate-200 object-cover"
+                  className="h-20 w-32 rounded-xl border border-[var(--pd-border)] object-cover"
                 />
                 <div className="space-y-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-[#F5F6F8]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                     <Upload className="h-3.5 w-3.5" />
                     <span>Upload Photo</span>
                     <input
@@ -1263,7 +1267,7 @@ export function OnboardingPage() {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-medium text-slate-700">
+              <p className="mb-2 text-xs font-medium text-[var(--pd-ink)]">
                 Included Features
               </p>
               <div className="flex flex-wrap gap-2">
@@ -1274,10 +1278,10 @@ export function OnboardingPage() {
                       key={feat}
                       type="button"
                       onClick={() => toggleFeature(feat)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                      className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                         active
-                          ? 'border-[#111315] bg-[#111315] text-white'
-                          : 'border-slate-200 bg-white text-slate-700'
+                          ? 'border-[var(--pd-primary)] bg-[var(--pd-primary)] text-white'
+                          : 'border-[var(--pd-border)] bg-[var(--pd-surface)] text-[var(--pd-ink-muted)] hover:text-[var(--pd-ink)]'
                       }`}
                     >
                       {feat}
@@ -1287,7 +1291,7 @@ export function OnboardingPage() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--pd-ink-muted)]">
               <input
                 type="checkbox"
                 checked={allowsSelfDrive}
@@ -1303,7 +1307,7 @@ export function OnboardingPage() {
               placeholder="Condition notes, fuel policy, and pickup instructions..."
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pd-border)] pt-4">
               <div className="flex gap-2">
                 <Button type="button" variant="outline" onClick={() => setStep(1)}>
                   Back

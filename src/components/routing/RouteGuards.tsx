@@ -8,6 +8,7 @@ import {
   getDashboardRoute,
   getPostAuthRoute,
   getSafeRedirect,
+  isValidUserRole,
   type UserRole,
 } from '../../lib/routes';
 import { Button, Card } from '../ui';
@@ -15,7 +16,7 @@ import { Button, Card } from '../ui';
 function AuthLoadingFallback() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-20" aria-busy="true" aria-live="polite">
-      <div className="h-40 animate-pulse rounded-xl bg-slate-100" />
+      <div className="h-40 animate-pulse rounded-xl bg-[var(--pd-surface-muted)]" />
     </div>
   );
 }
@@ -145,10 +146,22 @@ export function RequireAuthRoute({ children }: { children: React.ReactNode }) {
 }
 
 function RequireOnboardingInner({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const location = useLocation();
 
   if (!user) return null;
+
+  if (!isValidUserRole(user.role)) {
+    return (
+      <AuthErrorFallback
+        message="Your account role could not be verified. Please try again or contact support."
+        onRetry={() => {
+          void refreshUser();
+        }}
+      />
+    );
+  }
+
   if (user.role === 'ADMIN') return <>{children}</>;
 
   if (!user.onboardingCompleted) {
@@ -174,9 +187,20 @@ function RequireRoleInner({
   children: React.ReactNode;
   allowedRoles: readonly UserRole[];
 }) {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
 
   if (!user) return null;
+
+  if (!isValidUserRole(user.role)) {
+    return (
+      <AuthErrorFallback
+        message="Your account role could not be verified. Please try again or contact support."
+        onRetry={() => {
+          void refreshUser();
+        }}
+      />
+    );
+  }
 
   if (!allowedRoles.includes(user.role)) {
     return (
@@ -210,10 +234,21 @@ export function RequireRoleRoute({
 }
 
 function OnboardingRouteInner({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [searchParams] = useSearchParams();
 
   if (!user) return null;
+
+  if (!isValidUserRole(user.role)) {
+    return (
+      <AuthErrorFallback
+        message="Your account role could not be verified. Please try again or contact support."
+        onRetry={() => {
+          void refreshUser();
+        }}
+      />
+    );
+  }
 
   if (user.role === 'ADMIN') {
     return <Navigate to={getDashboardRoute('ADMIN')} replace />;
@@ -238,3 +273,5 @@ export function OnboardingRoute({ children }: { children: React.ReactNode }) {
     </RequireAuthRoute>
   );
 }
+
+export { RequireAuthRoute as ProtectedRoute, RequireRoleRoute as RoleGuard };

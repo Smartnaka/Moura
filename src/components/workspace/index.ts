@@ -1,0 +1,35 @@
+export { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs';
+export {
+  DashboardContent,
+  MetricCard,
+  WorkspaceAlert,
+  WorkspaceSkeleton,
+} from './DashboardContent';
+export {
+  DashboardHeader,
+  DashboardNavbar,
+  type DashboardHeaderProps,
+} from './DashboardHeader';
+export {
+  DashboardSidebar,
+  WorkspaceNavList,
+  type WorkspaceNavListProps,
+} from './DashboardSidebar';
+export {
+  MobileNavigation,
+  type MobileNavigationProps,
+} from './MobileNavigation';
+export {
+  NotificationMenu,
+  type NotificationMenuProps,
+} from './NotificationMenu';
+export { PageHeader, type PageHeaderProps } from './PageHeader';
+export {
+  ROLE_NAV_DEFINITIONS,
+  buildRoleNavItems,
+  getMarketplaceLinks,
+  getRoleSectionLabel,
+  type DashboardNavItem,
+  type MarketplaceLink,
+  type WorkspaceNavDefinition,
+} from './navigation';

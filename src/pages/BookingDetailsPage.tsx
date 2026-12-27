@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
+import { WorkspaceAlert, WorkspaceSkeleton } from '../components/workspace';
 import {
   Button,
   Card,
@@ -295,22 +296,16 @@ export function BookingDetailsPage() {
         </Link>
       }
     >
-      {banner ? (
-        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
-          {banner}
-        </div>
-      ) : null}
+      {banner ? <WorkspaceAlert variant="success" message={banner} /> : null}
       {error ? (
-        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-          {error}
-        </div>
+        <WorkspaceAlert variant="error" message={error} onRetry={loadDetail} />
       ) : null}
 
       {loading ? (
-        <div className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <WorkspaceSkeleton rows={4} />
       ) : !detail || !booking ? (
         <Card className="p-8 text-center">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[var(--pd-ink-muted)]">
             Booking record could not be displayed.
           </p>
           <div className="mt-4">
@@ -326,10 +321,10 @@ export function BookingDetailsPage() {
           {/* Left Main Details */}
           <div className="space-y-6 lg:col-span-8">
             <Card className="p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--pd-border)] pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-base font-bold text-[#111315]">
+                    <span className="font-mono text-base font-bold text-[var(--pd-ink)]">
                       {booking.bookingCode}
                     </span>
                     <StatusText status={booking.status} />
@@ -339,15 +334,15 @@ export function BookingDetailsPage() {
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1.5 text-sm font-medium text-slate-800">
+                  <p className="mt-1.5 text-sm font-medium text-[var(--pd-ink)]">
                     {getStatusLabel(booking.serviceType)} · {booking.durationCount}{' '}
                     {booking.durationUnit.toLowerCase()}
                   </p>
                 </div>
 
                 <div className="text-left sm:text-right">
-                  <p className="text-xs text-slate-500">Total Amount</p>
-                  <p className="font-mono text-xl font-bold text-[#111315] tabular-nums">
+                  <p className="text-xs text-[var(--pd-ink-muted)]">Total Amount</p>
+                  <p className="font-mono text-xl font-bold text-[var(--pd-ink)] tabular-nums">
                     {formatNaira(booking.totalAmountNgn)}
                   </p>
                 </div>
@@ -355,33 +350,33 @@ export function BookingDetailsPage() {
 
               <div className="mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <div className="space-y-1">
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--pd-ink-muted)]">
                     <MapPin className="h-3.5 w-3.5" />
                     <span>Pickup & Route</span>
                   </p>
-                  <p className="font-medium text-[#111315]">
+                  <p className="font-medium text-[var(--pd-ink)]">
                     {booking.pickupLocation}
                     {booking.destination ? ` → ${booking.destination}` : ''}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--pd-ink-muted)]">
                     <Calendar className="h-3.5 w-3.5" />
                     <span>Schedule Window</span>
                   </p>
-                  <p className="font-mono text-xs font-medium text-[#111315] tabular-nums">
+                  <p className="font-mono text-xs font-medium text-[var(--pd-ink)] tabular-nums">
                     {formatDateTimeFull(booking.startDate)} →{' '}
                     {formatDateTimeFull(booking.endDate)}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--pd-ink-muted)]">
                     <User className="h-3.5 w-3.5" />
                     <span>Passenger Contact</span>
                   </p>
-                  <p className="text-xs text-slate-800">
+                  <p className="text-xs text-[var(--pd-ink)]">
                     {booking.customerName} · {booking.customerPhone}
                     {booking.customerEmail ? ` · ${booking.customerEmail}` : ''}
                   </p>
@@ -389,16 +384,16 @@ export function BookingDetailsPage() {
 
                 {booking.notes ? (
                   <div className="space-y-1">
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs font-medium text-[var(--pd-ink-muted)]">
                       Trip Instructions
                     </p>
-                    <p className="text-xs text-slate-700">{booking.notes}</p>
+                    <p className="text-xs text-[var(--pd-ink)]">{booking.notes}</p>
                   </div>
                 ) : null}
               </div>
 
               {/* Action Controls */}
-              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
+              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--pd-border)] pt-5">
                 {isCustomer && booking.status === 'AWAITING_PAYMENT' ? (
                   <Button
                     size="sm"
@@ -553,19 +548,19 @@ export function BookingDetailsPage() {
               {showReviewForm ? (
                 <form
                   onSubmit={handleSubmitReview}
-                  className="mt-4 space-y-3 border-t border-slate-100 pt-4"
+                  className="mt-4 space-y-3 border-t border-[var(--pd-border)] pt-4"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-slate-700">Rating:</span>
+                    <span className="text-xs font-medium text-[var(--pd-ink)]">Rating:</span>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
                         key={n}
                         type="button"
                         onClick={() => setRating(n)}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                           rating >= n
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-slate-100 text-slate-500'
+                            ? 'bg-[var(--pd-accent-soft)] text-[var(--pd-accent)]'
+                            : 'bg-[var(--pd-surface-muted)] text-[var(--pd-ink-subtle)]'
                         }`}
                       >
                         {n} ★
@@ -598,7 +593,7 @@ export function BookingDetailsPage() {
               {showDisputeForm ? (
                 <form
                   onSubmit={handleSubmitDispute}
-                  className="mt-4 space-y-3 border-t border-slate-100 pt-4"
+                  className="mt-4 space-y-3 border-t border-[var(--pd-border)] pt-4"
                 >
                   <Textarea
                     rows={2}
@@ -628,7 +623,7 @@ export function BookingDetailsPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {detail.driver ? (
                 <Card className="p-5">
-                  <p className="text-xs font-medium text-slate-500">Assigned Driver</p>
+                  <p className="text-xs font-medium text-[var(--pd-ink-muted)]">Assigned Driver</p>
                   <div className="mt-3 flex items-center gap-3">
                     <SafeImage
                       src={detail.driver.photoUrl}
@@ -637,10 +632,10 @@ export function BookingDetailsPage() {
                       className="h-12 w-12 rounded-xl object-cover object-top"
                     />
                     <div>
-                      <p className="font-display text-sm font-semibold text-[#111315]">
+                      <p className="font-display text-sm font-semibold text-[var(--pd-ink)]">
                         {detail.driver.fullName}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[var(--pd-ink-muted)]">
                         {detail.driver.location} · {detail.driver.yearsExperience} yrs
                       </p>
                       <div className="mt-1">
@@ -649,7 +644,7 @@ export function BookingDetailsPage() {
                     </div>
                   </div>
                   {booking.driverDecision ? (
-                    <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+                    <p className="mt-3 border-t border-[var(--pd-border)] pt-2.5 text-xs text-[var(--pd-ink-muted)]">
                       Driver response: {getStatusLabel(booking.driverDecision)}
                     </p>
                   ) : null}
@@ -658,7 +653,7 @@ export function BookingDetailsPage() {
 
               {detail.vehicle ? (
                 <Card className="p-5">
-                  <p className="text-xs font-medium text-slate-500">Assigned Vehicle</p>
+                  <p className="text-xs font-medium text-[var(--pd-ink-muted)]">Assigned Vehicle</p>
                   <div className="mt-3 flex items-center gap-3">
                     <SafeImage
                       src={detail.vehicle.primaryImageUrl}
@@ -667,10 +662,10 @@ export function BookingDetailsPage() {
                       className="h-12 w-16 rounded-xl object-cover"
                     />
                     <div>
-                      <p className="font-display text-sm font-semibold text-[#111315]">
+                      <p className="font-display text-sm font-semibold text-[var(--pd-ink)]">
                         {detail.vehicle.year} {detail.vehicle.make} {detail.vehicle.model}
                       </p>
-                      <p className="font-mono text-xs text-slate-500">
+                      <p className="font-mono text-xs text-[var(--pd-ink-muted)]">
                         {detail.vehicle.plateNumber} · {detail.vehicle.location}
                       </p>
                       <div className="mt-1">
@@ -679,7 +674,7 @@ export function BookingDetailsPage() {
                     </div>
                   </div>
                   {booking.ownerDecision ? (
-                    <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+                    <p className="mt-3 border-t border-[var(--pd-border)] pt-2.5 text-xs text-[var(--pd-ink-muted)]">
                       Owner response: {getStatusLabel(booking.ownerDecision)}
                     </p>
                   ) : null}
@@ -689,17 +684,17 @@ export function BookingDetailsPage() {
 
             {/* Payments Ledger */}
             <Card className="p-6">
-              <h2 className="font-display text-base font-semibold text-[#111315]">
+              <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                 Payment Records
               </h2>
               {detail.payments.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-[var(--pd-ink-muted)]">
                   No payment attempts recorded yet for this booking.
                 </p>
               ) : (
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-200 text-slate-500">
+                    <thead className="border-b border-[var(--pd-border)] text-[var(--pd-ink-muted)]">
                       <tr>
                         <th className="py-2 pr-3 font-medium">Reference</th>
                         <th className="py-2 pr-3 font-medium">Channel</th>
@@ -708,22 +703,22 @@ export function BookingDetailsPage() {
                         <th className="py-2 font-medium">Timestamp</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[var(--pd-border)]">
                       {detail.payments.map((p) => (
                         <tr key={p.id}>
-                          <td className="py-2.5 pr-3 font-mono text-[#111315]">
+                          <td className="py-2.5 pr-3 font-mono text-[var(--pd-ink)]">
                             {p.reference}
                           </td>
-                          <td className="py-2.5 pr-3 text-slate-600">
+                          <td className="py-2.5 pr-3 text-[var(--pd-ink-muted)]">
                             {p.channel || 'Paystack'}
                           </td>
-                          <td className="py-2.5 pr-3 text-right font-mono font-medium tabular-nums">
+                          <td className="py-2.5 pr-3 text-right font-mono font-medium text-[var(--pd-ink)] tabular-nums">
                             {formatNaira(p.amountNgn)}
                           </td>
                           <td className="py-2.5 pr-3">
                             <StatusText status={p.status} />
                           </td>
-                          <td className="py-2.5 font-mono text-slate-500 tabular-nums">
+                          <td className="py-2.5 font-mono text-[var(--pd-ink-muted)] tabular-nums">
                             {formatDateTimeFull(p.paidAt || p.createdAt)}
                           </td>
                         </tr>
@@ -739,25 +734,25 @@ export function BookingDetailsPage() {
           <div className="space-y-6 lg:col-span-4">
             <Card className="p-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-semibold text-[#111315]">
+                <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                   Fare Breakdown
                 </h2>
-                <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                <ShieldCheck className="h-4 w-4 text-[var(--pd-primary)]" />
               </div>
-              <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-4 text-xs">
+              <div className="mt-4 space-y-2.5 border-t border-[var(--pd-border)] pt-4 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Base Fare Subtotal</span>
-                  <span className="font-mono font-medium text-[#111315] tabular-nums">
+                  <span className="text-[var(--pd-ink-muted)]">Base Fare Subtotal</span>
+                  <span className="font-mono font-medium text-[var(--pd-ink)] tabular-nums">
                     {formatNaira(booking.subtotalNgn)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Platform Service Fee</span>
-                  <span className="font-mono font-medium text-[#111315] tabular-nums">
+                  <span className="text-[var(--pd-ink-muted)]">Platform Service Fee</span>
+                  <span className="font-mono font-medium text-[var(--pd-ink)] tabular-nums">
                     {formatNaira(booking.platformFeeNgn)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-slate-200 pt-3 text-sm font-bold text-[#111315]">
+                <div className="flex justify-between border-t border-[var(--pd-border)] pt-3 text-sm font-bold text-[var(--pd-ink)]">
                   <span>Total</span>
                   <span className="font-mono tabular-nums">
                     {formatNaira(booking.totalAmountNgn)}
@@ -767,25 +762,27 @@ export function BookingDetailsPage() {
             </Card>
 
             <Card className="p-6">
-              <h2 className="font-display text-base font-semibold text-[#111315]">
+              <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                 Status Timeline
               </h2>
               {detail.statusLogs.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-500">No timeline entries yet.</p>
+                <p className="mt-2 text-xs text-[var(--pd-ink-muted)]">
+                  No timeline entries yet.
+                </p>
               ) : (
-                <ol className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                <ol className="mt-4 space-y-3 border-t border-[var(--pd-border)] pt-4">
                   {detail.statusLogs.map((log) => (
                     <li key={log.id} className="space-y-0.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[#111315]">
+                        <span className="font-semibold text-[var(--pd-ink)]">
                           {getStatusLabel(log.toStatus)}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                        <span className="font-mono text-[11px] text-[var(--pd-ink-subtle)] tabular-nums">
                           {formatDateTimeFull(log.createdAt)}
                         </span>
                       </div>
                       {log.note ? (
-                        <p className="text-slate-600">{log.note}</p>
+                        <p className="text-[var(--pd-ink-muted)]">{log.note}</p>
                       ) : null}
                     </li>
                   ))}

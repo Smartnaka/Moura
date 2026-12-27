@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  Calendar,
-  Percent,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
 import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
-import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
+import { DashboardShell } from '../components/DashboardShell';
 import { DocumentPreviewModal } from '../components/DocumentPreviewModal';
+import {
+  MetricCard,
+  WorkspaceAlert,
+  WorkspaceSkeleton,
+  buildRoleNavItems,
+  getRoleSectionLabel,
+} from '../components/workspace';
 import { Button, Card, Input, Select, StatusText } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
@@ -237,96 +238,62 @@ export function AdminDashboard() {
     (data?.allOwners || []).map((owner) => [owner.id, owner])
   );
 
-  const navItems: DashboardNavItem[] = [
-    {
-      id: 'VERIFICATIONS',
-      label: 'Verifications & KPIs',
-      icon: ShieldCheck,
-      badge: pendingQueueCount > 0 ? pendingQueueCount : undefined,
-    },
-    {
-      id: 'BOOKINGS',
-      label: 'Bookings & Disputes',
-      icon: Calendar,
-      badge: data?.bookings.length,
-    },
-    {
-      id: 'USERS',
-      label: 'Users & Roles',
-      icon: Users,
-      badge: data?.users.length,
-    },
-    { id: 'SETTINGS', label: 'Commission & Account', icon: Percent },
-  ];
-
-  const sectionLabels: Record<AdminTab, string> = {
-    VERIFICATIONS: 'Verifications & Overview',
-    BOOKINGS: 'Bookings & Disputes',
-    USERS: 'Users & Roles',
-    SETTINGS: 'Commission & Settings',
-  };
+  const navItems = buildRoleNavItems('ADMIN', {
+    VERIFICATIONS: pendingQueueCount > 0 ? pendingQueueCount : undefined,
+    BOOKINGS: data?.bookings.length,
+    USERS: data?.users.length,
+  });
 
   return (
     <DashboardShell
       workspaceLabel={getWorkspaceLabel('ADMIN')}
-      sectionLabel={sectionLabels[tab]}
+      sectionLabel={getRoleSectionLabel('ADMIN', tab)}
       title="ProDrivers Operations & Admin Console"
       subtitle={`Authenticated administrator: ${user?.email || ''}`}
       navItems={navItems}
       activeNav={tab}
       onNavChange={(id) => setTab(id as AdminTab)}
     >
-      {message ? (
-        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
-          {message}
-        </div>
-      ) : null}
+      {message ? <WorkspaceAlert variant="success" message={message} /> : null}
       {error ? (
-        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-          {error}
-        </div>
+        <WorkspaceAlert variant="error" message={error} onRetry={loadOverview} />
       ) : null}
 
       {loading || !data ? (
-        <div className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <WorkspaceSkeleton rows={4} />
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-            {[
-              { label: 'Total Customers', val: data.stats.totalCustomers },
-              { label: 'Registered Drivers', val: data.stats.registeredDrivers },
-              { label: 'Registered Vehicles', val: data.stats.registeredVehicles },
-              { label: 'Total Bookings', val: data.stats.totalBookings },
-              {
-                label: 'Paid Gross Volume',
-                val: formatNaira(data.stats.grossRevenueNgn),
-              },
-            ].map((kpi) => (
-              <Card key={kpi.label} className="p-5">
-                <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
-                <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                  {kpi.val}
-                </p>
-              </Card>
-            ))}
-          </div>
-
           {tab === 'VERIFICATIONS' ? (
             <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+                {[
+                  { label: 'Total Customers', val: data.stats.totalCustomers },
+                  { label: 'Registered Drivers', val: data.stats.registeredDrivers },
+                  { label: 'Registered Vehicles', val: data.stats.registeredVehicles },
+                  { label: 'Total Bookings', val: data.stats.totalBookings },
+                  {
+                    label: 'Paid Gross Volume',
+                    val: formatNaira(data.stats.grossRevenueNgn),
+                  },
+                ].map((kpi) => (
+                  <MetricCard key={kpi.label} label={kpi.label} value={kpi.val} />
+                ))}
+              </div>
+
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <Card className="p-6">
-                  <h2 className="font-display text-lg font-semibold text-[#111315]">
+                  <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                     Driver Verifications ({data.allDrivers.length})
                   </h2>
-                  <div className="mt-4 divide-y divide-slate-100">
+                  <div className="mt-4 divide-y divide-[var(--pd-border)]">
                     {data.allDrivers.map((d) => (
                       <div key={d.id} className="py-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
-                            <p className="text-sm font-semibold text-[#111315]">
+                            <p className="text-sm font-semibold text-[var(--pd-ink)]">
                               {d.fullName}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[var(--pd-ink-muted)]">
                               {d.location} · {d.yearsExperience} yrs
                             </p>
                           </div>
@@ -354,17 +321,17 @@ export function AdminDashboard() {
                         </div>
 
                         {d.documents && d.documents.length > 0 ? (
-                          <div className="mt-2.5 space-y-1.5 rounded-lg bg-[#F5F6F8] p-2.5">
+                          <div className="mt-2.5 space-y-1.5 rounded-lg bg-[var(--pd-surface-muted)] p-2.5">
                             {d.documents.map((doc) => (
                               <div
                                 key={doc.id}
                                 className="flex flex-wrap items-center justify-between gap-2 text-[11px]"
                               >
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-medium text-slate-700">
+                                  <span className="font-medium text-[var(--pd-ink)]">
                                     {doc.docType.replace(/_/g, ' ')}
                                   </span>
-                                  <span className="font-mono text-slate-500">
+                                  <span className="font-mono text-[var(--pd-ink-muted)]">
                                     {doc.maskedDocumentNumber}
                                   </span>
                                   <StatusText status={doc.status} />
@@ -379,7 +346,7 @@ export function AdminDashboard() {
                                     View Scan
                                   </Button>
                                 ) : (
-                                  <span className="text-slate-400">No file</span>
+                                  <span className="text-[var(--pd-ink-subtle)]">No file</span>
                                 )}
                               </div>
                             ))}
@@ -391,10 +358,10 @@ export function AdminDashboard() {
                 </Card>
 
                 <Card className="p-6">
-                  <h2 className="font-display text-lg font-semibold text-[#111315]">
+                  <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                     Vehicle Approvals ({data.allVehicles.length})
                   </h2>
-                  <div className="mt-4 divide-y divide-slate-100">
+                  <div className="mt-4 divide-y divide-[var(--pd-border)]">
                     {data.allVehicles.map((v) => {
                       const owner = ownersById.get(v.ownerId);
                       const ownerVerified = owner?.verificationStatus === 'VERIFIED';
@@ -404,14 +371,14 @@ export function AdminDashboard() {
                           className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                         >
                           <div>
-                            <p className="text-sm font-semibold text-[#111315]">
+                            <p className="text-sm font-semibold text-[var(--pd-ink)]">
                               {v.year} {v.make} {v.model}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[var(--pd-ink-muted)]">
                               {v.plateNumber} · {v.location} ·{' '}
                               {formatNaira(v.dailyRateNgn)}/day
                             </p>
-                            <p className="mt-0.5 text-[11px] text-slate-500">
+                            <p className="mt-0.5 text-[11px] text-[var(--pd-ink-subtle)]">
                               Owner: {owner?.companyName || `#${v.ownerId}`} (
                               {owner?.verificationStatus || 'UNKNOWN'})
                             </p>
@@ -451,23 +418,23 @@ export function AdminDashboard() {
               </div>
 
               <Card className="p-6">
-                <h2 className="font-display text-lg font-semibold text-[#111315]">
+                <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                   Fleet Owner Verifications ({data.allOwners.length})
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
                   Verify fleet partners before their vehicles can be approved for public listings and bookings.
                 </p>
-                <div className="mt-4 divide-y divide-slate-100">
+                <div className="mt-4 divide-y divide-[var(--pd-border)]">
                   {data.allOwners.map((owner) => (
                     <div
                       key={owner.id}
                       className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-[#111315]">
+                        <p className="text-sm font-semibold text-[var(--pd-ink)]">
                           {owner.companyName}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[var(--pd-ink-muted)]">
                           {owner.ownerFullName} ({owner.ownerEmail}) ·{' '}
                           {owner.location} · {owner.contactPhone}
                         </p>
@@ -501,7 +468,7 @@ export function AdminDashboard() {
           ) : tab === 'BOOKINGS' ? (
             <Card className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
                   <tr>
                     <th className="px-4 py-3">Code</th>
                     <th className="px-4 py-3">Customer</th>
@@ -512,29 +479,32 @@ export function AdminDashboard() {
                     <th className="px-4 py-3">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--pd-border)]">
                   {data.bookings.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50/70">
+                    <tr
+                      key={b.id}
+                      className="transition-colors hover:bg-[var(--pd-bg)]"
+                    >
                       <td className="px-4 py-3 font-mono text-xs font-semibold">
                         <Link
                           to={`/dashboard/bookings/${b.id}`}
-                          className="text-emerald-700 hover:underline"
+                          className="text-[var(--pd-primary)] hover:underline"
                         >
                           {b.bookingCode}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-700">
-                        <p className="font-medium text-[#111315]">
+                      <td className="px-4 py-3 text-xs text-[var(--pd-ink-muted)]">
+                        <p className="font-medium text-[var(--pd-ink)]">
                           {b.customerName}
                         </p>
-                        <p className="font-mono text-slate-500 tabular-nums">
+                        <p className="font-mono text-[var(--pd-ink-subtle)] tabular-nums">
                           {formatDateTimeFull(b.startDate)}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600">
+                      <td className="px-4 py-3 text-xs text-[var(--pd-ink-muted)]">
                         {b.pickupLocation}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-[#111315] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-[var(--pd-ink)] tabular-nums">
                         {formatNaira(b.totalAmountNgn)}
                       </td>
                       <td className="px-4 py-3">
@@ -557,7 +527,7 @@ export function AdminDashboard() {
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-slate-400">
+                          <span className="text-[var(--pd-ink-subtle)]">
                             {b.disputeStatus || 'NONE'}
                           </span>
                         )}
@@ -593,7 +563,7 @@ export function AdminDashboard() {
           ) : tab === 'USERS' ? (
             <Card className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
                   <tr>
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Email</th>
@@ -602,19 +572,24 @@ export function AdminDashboard() {
                     <th className="px-4 py-3">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--pd-border)]">
                   {data.users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 text-xs font-medium text-[#111315]">
+                    <tr
+                      key={u.id}
+                      className="transition-colors hover:bg-[var(--pd-bg)]"
+                    >
+                      <td className="px-4 py-3 text-xs font-medium text-[var(--pd-ink)]">
                         {u.fullName}
                         {u.isDemo ? (
-                          <span className="ml-2 text-[11px] text-slate-400">
+                          <span className="ml-2 text-[11px] text-[var(--pd-ink-subtle)]">
                             (Demo)
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600">{u.email}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-800">
+                      <td className="px-4 py-3 text-xs text-[var(--pd-ink-muted)]">
+                        {u.email}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink)]">
                         {u.role}
                       </td>
                       <td className="px-4 py-3">
@@ -637,15 +612,15 @@ export function AdminDashboard() {
           ) : (
             <div className="space-y-6">
               <Card className="max-w-md p-6">
-                <h2 className="font-display text-lg font-semibold text-[#111315]">
+                <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                   Platform Commission Management
                 </h2>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
                   Applied automatically on the server to all new booking quotes and Paystack checkouts.
                 </p>
                 <form onSubmit={saveCommission} className="mt-4 space-y-4">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                    <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                       Service Fee Percentage (%)
                     </label>
                     <Input

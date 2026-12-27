@@ -1,22 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Calendar,
-  Car,
   Check,
-  DollarSign,
   Edit3,
   Image as ImageIcon,
-  LayoutDashboard,
   Plus,
-  Settings,
   ShieldAlert,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
-import { DashboardShell, type DashboardNavItem } from '../components/DashboardShell';
+import { DashboardShell } from '../components/DashboardShell';
+import {
+  MetricCard,
+  WorkspaceAlert,
+  WorkspaceSkeleton,
+  buildRoleNavItems,
+  getRoleSectionLabel,
+} from '../components/workspace';
 import {
   Button,
   Card,
@@ -474,36 +476,15 @@ export function OwnerDashboard() {
     return true;
   });
 
-  const navItems: DashboardNavItem[] = [
-    { id: 'OVERVIEW', label: 'Overview', icon: LayoutDashboard },
-    {
-      id: 'VEHICLES',
-      label: 'My Vehicles',
-      icon: Car,
-      badge: vehicles.length > 0 ? vehicles.length : undefined,
-    },
-    {
-      id: 'BOOKINGS',
-      label: 'Rental Bookings',
-      icon: Calendar,
-      badge: pendingBookings.length > 0 ? pendingBookings.length : undefined,
-    },
-    { id: 'EARNINGS', label: 'Earnings', icon: DollarSign },
-    { id: 'SETTINGS', label: 'Account Settings', icon: Settings },
-  ];
-
-  const sectionLabels: Record<OwnerTab, string> = {
-    OVERVIEW: 'Overview',
-    VEHICLES: 'My Vehicles',
-    BOOKINGS: 'Rental Bookings',
-    EARNINGS: 'Earnings',
-    SETTINGS: 'Account Settings',
-  };
+  const navItems = buildRoleNavItems('VEHICLE_OWNER', {
+    VEHICLES: vehicles.length > 0 ? vehicles.length : undefined,
+    BOOKINGS: pendingBookings.length > 0 ? pendingBookings.length : undefined,
+  });
 
   return (
     <DashboardShell
       workspaceLabel={getWorkspaceLabel('VEHICLE_OWNER')}
-      sectionLabel={sectionLabels[tab]}
+      sectionLabel={getRoleSectionLabel('VEHICLE_OWNER', tab)}
       title={owner?.companyName || user?.fullName || 'Fleet Portal'}
       subtitle={`${owner?.location || 'Lagos'} · Manage listed vehicles, rental approvals, and fleet payouts.`}
       navItems={navItems}
@@ -523,19 +504,13 @@ export function OwnerDashboard() {
         </Button>
       }
     >
-      {message ? (
-        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
-          {message}
-        </div>
-      ) : null}
+      {message ? <WorkspaceAlert variant="success" message={message} /> : null}
       {error ? (
-        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-          {error}
-        </div>
+        <WorkspaceAlert variant="error" message={error} onRetry={loadOwner} />
       ) : null}
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <WorkspaceSkeleton rows={4} />
       ) : tab === 'OVERVIEW' ? (
         <div className="space-y-6">
           {owner?.verificationStatus !== 'VERIFIED' ? (
@@ -545,12 +520,12 @@ export function OwnerDashboard() {
                   <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-display text-sm font-semibold text-[#111315]">
+                      <p className="font-display text-sm font-semibold text-[var(--pd-ink)]">
                         Fleet Verification Status:
                       </p>
                       <StatusText status={owner?.verificationStatus || 'PENDING'} />
                     </div>
-                    <p className="mt-1 text-xs text-slate-700">
+                    <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
                       Only verified fleet partners appear in public vehicle search, receive vehicle approvals, and accept rental bookings. Ensure your fleet company details are up to date for operations review.
                     </p>
                   </div>
@@ -567,58 +542,39 @@ export function OwnerDashboard() {
           ) : null}
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Total Vehicles</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {vehicles.length}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Active Approved</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {approvedVehiclesCount}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Pending Requests</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {pendingBookings.length}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Completed Earnings</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(completedEarningsNgn)}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Pending Earnings</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(pendingEarningsNgn)}
-              </p>
-            </Card>
+            <MetricCard label="Total Vehicles" value={vehicles.length} />
+            <MetricCard label="Active Approved" value={approvedVehiclesCount} />
+            <MetricCard label="Pending Requests" value={pendingBookings.length} />
+            <MetricCard
+              label="Completed Earnings"
+              value={formatNaira(completedEarningsNgn)}
+            />
+            <MetricCard
+              label="Pending Earnings"
+              value={formatNaira(pendingEarningsNgn)}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <Card className="p-6 lg:col-span-7">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-semibold text-[#111315]">
+                <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                   Recent Rental Requests
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab('BOOKINGS')}
-                  className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                  className="cursor-pointer text-xs font-semibold text-[var(--pd-primary)] hover:underline"
                 >
                   All rentals ({bookings.length})
                 </button>
               </div>
               {bookings.length === 0 ? (
-                <p className="mt-4 text-xs text-slate-500">
+                <p className="mt-4 text-xs text-[var(--pd-ink-muted)]">
                   Incoming customer bookings for your approved vehicles will appear here.
                 </p>
               ) : (
-                <div className="mt-4 divide-y divide-slate-100">
+                <div className="mt-4 divide-y divide-[var(--pd-border)]">
                   {bookings.slice(0, 4).map((b) => (
                     <div
                       key={b.id}
@@ -628,16 +584,16 @@ export function OwnerDashboard() {
                         <div className="flex items-center gap-2">
                           <Link
                             to={`/dashboard/bookings/${b.id}`}
-                            className="font-mono text-xs font-semibold text-[#111315] hover:text-emerald-700"
+                            className="font-mono text-xs font-semibold text-[var(--pd-ink)] hover:text-[var(--pd-primary)]"
                           >
                             {b.bookingCode}
                           </Link>
                           <StatusText status={b.status} />
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-600">
+                        <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
                           {b.vehicleName} · {b.customerName}
                         </p>
-                        <p className="font-mono text-[11px] text-slate-400 tabular-nums">
+                        <p className="font-mono text-[11px] text-[var(--pd-ink-subtle)] tabular-nums">
                           {formatDateTimeFull(b.startDate)}
                         </p>
                       </div>
@@ -654,13 +610,13 @@ export function OwnerDashboard() {
 
             <Card className="p-6 lg:col-span-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-semibold text-[#111315]">
+                <h2 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                   Fleet Snapshot
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab('VEHICLES')}
-                  className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                  className="cursor-pointer text-xs font-semibold text-[var(--pd-primary)] hover:underline"
                 >
                   Manage fleet
                 </button>
@@ -684,17 +640,17 @@ export function OwnerDashboard() {
                   />
                 </div>
               ) : (
-                <div className="mt-4 divide-y divide-slate-100">
+                <div className="mt-4 divide-y divide-[var(--pd-border)]">
                   {vehicles.slice(0, 4).map((v) => (
                     <div
                       key={v.id}
                       className="flex items-center justify-between gap-3 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#111315]">
+                        <p className="truncate text-xs font-semibold text-[var(--pd-ink)]">
                           {v.year} {v.make} {v.model}
                         </p>
-                        <p className="font-mono text-[11px] text-slate-500">
+                        <p className="font-mono text-[11px] text-[var(--pd-ink-muted)]">
                           {v.plateNumber} · {formatNaira(v.dailyRateNgn)}/day
                         </p>
                       </div>
@@ -709,7 +665,7 @@ export function OwnerDashboard() {
       ) : tab === 'VEHICLES' ? (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold text-[#111315]">
+            <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
               Your Registered Fleet ({vehicles.length})
             </h2>
             <Button
@@ -724,7 +680,7 @@ export function OwnerDashboard() {
 
           {showAdd ? (
             <Card className="p-6">
-              <h3 className="font-display text-base font-semibold text-[#111315]">
+              <h3 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                 Add Vehicle to Fleet
               </h3>
               <form onSubmit={handleAddVehicle} className="mt-4 space-y-4">
@@ -795,7 +751,7 @@ export function OwnerDashboard() {
 
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-xs text-slate-600">Seats</label>
+                    <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Seats</label>
                     <Input
                       type="number"
                       min={2}
@@ -805,7 +761,7 @@ export function OwnerDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-slate-600">
+                    <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">
                       Daily Rate (₦)
                     </label>
                     <Input
@@ -817,7 +773,7 @@ export function OwnerDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-slate-600">
+                    <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">
                       Weekly Rate (₦)
                     </label>
                     <Input
@@ -828,7 +784,7 @@ export function OwnerDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-slate-600">
+                    <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">
                       Monthly Rate (₦)
                     </label>
                     <Input
@@ -845,10 +801,10 @@ export function OwnerDashboard() {
                     src={primaryImageUrl}
                     alt="Vehicle preview"
                     fallbackType="car"
-                    className="h-20 w-32 rounded-xl border border-slate-200 object-cover"
+                    className="h-20 w-32 rounded-xl border border-[var(--pd-border)] object-cover"
                   />
                   <div className="space-y-2">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-[#F5F6F8]">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                       <Upload className="h-3.5 w-3.5" />
                       <span>Upload Photo</span>
                       <input
@@ -900,10 +856,10 @@ export function OwnerDashboard() {
                               : [...prev, feat]
                           )
                         }
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                        className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                           active
-                            ? 'border-[#111315] bg-[#111315] text-white'
-                            : 'border-slate-200 bg-white text-slate-700'
+                            ? 'border-[var(--pd-primary)] bg-[var(--pd-primary)] text-white'
+                            : 'border-[var(--pd-border)] bg-[var(--pd-surface)] text-[var(--pd-ink-muted)] hover:text-[var(--pd-ink)]'
                         }`}
                       >
                         {feat}
@@ -912,8 +868,8 @@ export function OwnerDashboard() {
                   })}
                 </div>
 
-                <div className="flex flex-wrap gap-6 text-xs text-slate-700">
-                  <label className="flex items-center gap-2 cursor-pointer">
+                <div className="flex flex-wrap gap-6 text-xs text-[var(--pd-ink-muted)]">
+                  <label className="flex cursor-pointer items-center gap-2">
                     <input
                       type="checkbox"
                       checked={allowsSelfDrive}
@@ -921,7 +877,7 @@ export function OwnerDashboard() {
                     />
                     <span>Allow Self-Drive</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex cursor-pointer items-center gap-2">
                     <input
                       type="checkbox"
                       checked={allowsChauffeur}
@@ -969,7 +925,7 @@ export function OwnerDashboard() {
               {vehicles.map((v) => (
                 <Card key={v.id} className="p-5">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                    <div className="h-28 w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:w-44">
+                    <div className="h-28 w-full shrink-0 overflow-hidden rounded-xl bg-[var(--pd-surface-muted)] sm:w-44">
                       <SafeImage
                         src={v.primaryImageUrl}
                         alt={`${v.make} ${v.model}`}
@@ -979,10 +935,10 @@ export function OwnerDashboard() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-display text-base font-semibold text-[#111315]">
+                          <h3 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                             {v.year} {v.make} {v.model}
                           </h3>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
                             {v.plateNumber} · {v.category} · {v.transmission} ·{' '}
                             {v.seats} seats · {v.location}
                           </p>
@@ -993,7 +949,7 @@ export function OwnerDashboard() {
                         </div>
                       </div>
 
-                      <div className="mt-2 flex flex-wrap gap-4 font-mono text-xs text-slate-700 tabular-nums">
+                      <div className="mt-2 flex flex-wrap gap-4 font-mono text-xs text-[var(--pd-ink-muted)] tabular-nums">
                         <span>{formatNaira(v.dailyRateNgn)} / day</span>
                         <span>{formatNaira(v.weeklyRateNgn)} / week</span>
                         <span>{formatNaira(v.monthlyRateNgn)} / month</span>
@@ -1070,9 +1026,9 @@ export function OwnerDashboard() {
                   {editingVehicleId === v.id && editForm ? (
                     <form
                       onSubmit={handleSaveEdit}
-                      className="mt-5 space-y-4 border-t border-slate-100 pt-5"
+                      className="mt-5 space-y-4 border-t border-[var(--pd-border)] pt-5"
                     >
-                      <p className="font-display text-sm font-semibold text-[#111315]">
+                      <p className="font-display text-sm font-semibold text-[var(--pd-ink)]">
                         Edit Vehicle Specs & Rates
                       </p>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -1159,7 +1115,7 @@ export function OwnerDashboard() {
                       </div>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
-                          <label className="mb-1 block text-xs text-slate-600">
+                          <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">
                             Daily (₦)
                           </label>
                           <Input
@@ -1174,7 +1130,7 @@ export function OwnerDashboard() {
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs text-slate-600">
+                          <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">
                             Weekly (₦)
                           </label>
                           <Input
@@ -1189,7 +1145,7 @@ export function OwnerDashboard() {
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs text-slate-600">
+                          <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">
                             Monthly (₦)
                           </label>
                           <Input
@@ -1211,8 +1167,8 @@ export function OwnerDashboard() {
                           setEditForm({ ...editForm, description: e.target.value })
                         }
                       />
-                      <div className="flex flex-wrap gap-6 text-xs text-slate-700">
-                        <label className="flex items-center gap-2 cursor-pointer">
+                      <div className="flex flex-wrap gap-6 text-xs text-[var(--pd-ink-muted)]">
+                        <label className="flex cursor-pointer items-center gap-2">
                           <input
                             type="checkbox"
                             checked={editForm.allowsSelfDrive}
@@ -1225,7 +1181,7 @@ export function OwnerDashboard() {
                           />
                           <span>Allow Self-Drive</span>
                         </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
+                        <label className="flex cursor-pointer items-center gap-2">
                           <input
                             type="checkbox"
                             checked={editForm.allowsChauffeur}
@@ -1259,8 +1215,8 @@ export function OwnerDashboard() {
                   ) : null}
 
                   {photoVehicleId === v.id ? (
-                    <div className="mt-5 space-y-4 border-t border-slate-100 pt-5">
-                      <p className="font-display text-sm font-semibold text-[#111315]">
+                    <div className="mt-5 space-y-4 border-t border-[var(--pd-border)] pt-5">
+                      <p className="font-display text-sm font-semibold text-[var(--pd-ink)]">
                         Vehicle Photo Gallery
                       </p>
 
@@ -1268,7 +1224,7 @@ export function OwnerDashboard() {
                         {(v.images || []).map((img) => (
                           <div
                             key={img.id}
-                            className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                            className="overflow-hidden rounded-xl border border-[var(--pd-border)] bg-[var(--pd-surface)]"
                           >
                             <SafeImage
                               src={img.imageUrl}
@@ -1277,7 +1233,7 @@ export function OwnerDashboard() {
                             />
                             <div className="flex items-center justify-between gap-1 px-2 py-1.5 text-[11px]">
                               {v.primaryImageUrl === img.imageUrl ? (
-                                <span className="font-semibold text-emerald-700">
+                                <span className="font-semibold text-[var(--pd-primary)]">
                                   Primary
                                 </span>
                               ) : (
@@ -1286,7 +1242,7 @@ export function OwnerDashboard() {
                                   onClick={() =>
                                     handleSetPrimaryPhoto(v.id, img.imageUrl)
                                   }
-                                  className="font-medium text-slate-600 hover:text-[#111315] cursor-pointer"
+                                  className="cursor-pointer font-medium text-[var(--pd-ink-muted)] hover:text-[var(--pd-ink)]"
                                 >
                                   Set Primary
                                 </button>
@@ -1294,7 +1250,7 @@ export function OwnerDashboard() {
                               <button
                                 type="button"
                                 onClick={() => handleDeletePhoto(v.id, img.id)}
-                                className="text-red-600 hover:underline cursor-pointer"
+                                className="cursor-pointer text-red-600 hover:underline"
                               >
                                 Remove
                               </button>
@@ -1305,10 +1261,10 @@ export function OwnerDashboard() {
 
                       <form
                         onSubmit={(e) => handleAddVehicleImage(e, v.id)}
-                        className="flex flex-wrap items-end gap-3 rounded-xl bg-[#F5F6F8] p-4"
+                        className="flex flex-wrap items-end gap-3 rounded-xl bg-[var(--pd-surface-muted)] p-4"
                       >
                         <div className="space-y-1.5">
-                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-[#111315] hover:bg-slate-50">
+                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-bg)]">
                             <Upload className="h-3.5 w-3.5" />
                             <span>
                               {newPhotoUrl ? 'Photo Ready' : 'Upload New Photo'}
@@ -1336,16 +1292,16 @@ export function OwnerDashboard() {
                           </label>
                         </div>
 
-                        <div className="flex-1 min-w-[180px]">
+                        <div className="min-w-[180px] flex-1">
                           <Input
                             value={newPhotoCaption}
                             onChange={(e) => setNewPhotoCaption(e.target.value)}
                             placeholder="Caption (e.g. Rear cabin interior)"
-                            className="bg-white"
+                            className="bg-[var(--pd-surface)]"
                           />
                         </div>
 
-                        <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pb-2">
+                        <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs text-[var(--pd-ink-muted)]">
                           <input
                             type="checkbox"
                             checked={newPhotoPrimary}
@@ -1367,7 +1323,7 @@ export function OwnerDashboard() {
 
           {vehicles.length > 0 ? (
             <Card className="p-6">
-              <h3 className="font-display text-base font-semibold text-[#111315]">
+              <h3 className="font-display text-base font-semibold text-[var(--pd-ink)]">
                 Block Vehicle Maintenance Dates
               </h3>
               <form
@@ -1410,7 +1366,7 @@ export function OwnerDashboard() {
         </div>
       ) : tab === 'BOOKINGS' ? (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 w-fit">
+          <div className="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-[var(--pd-border)] bg-[var(--pd-surface)] p-1">
             {[
               { id: 'ALL', label: `All (${bookings.length})` },
               { id: 'PENDING', label: `Pending (${pendingBookings.length})` },
@@ -1440,10 +1396,10 @@ export function OwnerDashboard() {
                       | 'CANCELLED'
                   )
                 }
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   bookingFilter === f.id
-                    ? 'bg-[#111315] text-white'
-                    : 'text-slate-600 hover:text-[#111315]'
+                    ? 'bg-[var(--pd-primary)] text-white'
+                    : 'text-[var(--pd-ink-muted)] hover:bg-[var(--pd-surface-muted)] hover:text-[var(--pd-ink)]'
                 }`}
               >
                 {f.label}
@@ -1465,21 +1421,21 @@ export function OwnerDashboard() {
                       <div className="flex flex-wrap items-center gap-3">
                         <Link
                           to={`/dashboard/bookings/${b.id}`}
-                          className="font-mono text-sm font-semibold text-[#111315] hover:text-emerald-700"
+                          className="font-mono text-sm font-semibold text-[var(--pd-ink)] hover:text-[var(--pd-primary)]"
                         >
                           {b.bookingCode}
                         </Link>
                         <StatusText status={b.status} />
                         {b.ownerDecision ? (
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-[var(--pd-ink-muted)]">
                             · Response: {getStatusLabel(b.ownerDecision)}
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-1 text-sm font-medium text-slate-800">
+                      <p className="mt-1 text-sm font-medium text-[var(--pd-ink)]">
                         {b.vehicleName} · {getStatusLabel(b.rentalOption)}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
                         {b.customerName} ({b.customerPhone}) · {b.pickupLocation} ·{' '}
                         {formatDateTimeFull(b.startDate)}
                         {b.driverName ? ` · Chauffeur: ${b.driverName}` : ''}
@@ -1487,7 +1443,7 @@ export function OwnerDashboard() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="mr-2 font-mono text-base font-bold text-[#111315] tabular-nums">
+                      <span className="mr-2 font-mono text-base font-bold text-[var(--pd-ink)] tabular-nums">
                         {formatNaira(b.subtotalNgn)}
                       </span>
                       <Link to={`/dashboard/bookings/${b.id}`}>
@@ -1526,24 +1482,15 @@ export function OwnerDashboard() {
       ) : tab === 'EARNINGS' ? (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Completed Earnings</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(completedEarningsNgn)}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Pending / Active Rentals</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {formatNaira(pendingEarningsNgn)}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs font-medium text-slate-500">Completed Rentals</p>
-              <p className="mt-2 font-mono text-2xl font-bold text-[#111315] tabular-nums">
-                {completedRentalsCount}
-              </p>
-            </Card>
+            <MetricCard
+              label="Completed Earnings"
+              value={formatNaira(completedEarningsNgn)}
+            />
+            <MetricCard
+              label="Pending / Active Rentals"
+              value={formatNaira(pendingEarningsNgn)}
+            />
+            <MetricCard label="Completed Rentals" value={completedRentalsCount} />
           </div>
 
           {earningsLedger.length === 0 ? (
@@ -1554,7 +1501,7 @@ export function OwnerDashboard() {
           ) : (
             <Card className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
                   <tr>
                     <th className="px-4 py-3">Booking</th>
                     <th className="px-4 py-3">Vehicle</th>
@@ -1564,30 +1511,33 @@ export function OwnerDashboard() {
                     <th className="px-4 py-3">Paid Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--pd-border)]">
                   {earningsLedger.map((item) => (
-                    <tr key={item.bookingId} className="hover:bg-slate-50/70">
+                    <tr
+                      key={item.bookingId}
+                      className="transition-colors hover:bg-[var(--pd-bg)]"
+                    >
                       <td className="px-4 py-3 font-mono text-xs">
                         <Link
                           to={`/dashboard/bookings/${item.bookingId}`}
-                          className="font-semibold text-emerald-700 hover:underline"
+                          className="font-semibold text-[var(--pd-primary)] hover:underline"
                         >
                           {item.bookingCode}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-800">
+                      <td className="px-4 py-3 text-xs text-[var(--pd-ink)]">
                         {item.vehicleName || 'Vehicle'}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink-muted)]">
                         {item.reference}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold text-[#111315] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono font-semibold text-[var(--pd-ink)] tabular-nums">
                         {formatNaira(item.ownerShareNgn)}
                       </td>
                       <td className="px-4 py-3">
                         <StatusText status={item.status} />
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums">
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink-subtle)] tabular-nums">
                         {formatDateTimeFull(item.paidAt)}
                       </td>
                     </tr>
@@ -1602,10 +1552,10 @@ export function OwnerDashboard() {
           <Card className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#111315]">
+                <h2 className="font-display text-lg font-semibold text-[var(--pd-ink)]">
                   Fleet Partner Profile
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-600">
+                <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
                   Keep your company name, primary Lagos hub, and dispatch phone current for fleet verification.
                 </p>
               </div>
@@ -1613,7 +1563,7 @@ export function OwnerDashboard() {
             </div>
             <form onSubmit={handleSaveFleetProfile} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Fleet / Company Name
                 </label>
                 <Input
@@ -1623,7 +1573,7 @@ export function OwnerDashboard() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Primary Hub
                 </label>
                 <Select
@@ -1638,7 +1588,7 @@ export function OwnerDashboard() {
                 </Select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
                   Dispatch Phone
                 </label>
                 <Input
