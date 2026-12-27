@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../lib/api';
 import { formatDateTimeFull, type NotificationItem } from '../../lib/format';
-import { getSafeRedirect } from '../../lib/routes';
+import { getDashboardTabRoute, getSafeRedirect } from '../../lib/routes';
 import { cn } from '../ui';
 
 export interface NotificationMenuProps {
@@ -201,6 +201,18 @@ export function NotificationMenu({ open, onOpenChange }: NotificationMenuProps) 
               ))
             )}
           </div>
+
+          {user ? (
+            <div className="border-t border-[var(--pd-border)] px-4 py-2.5 text-center">
+              <Link
+                to={getDashboardTabRoute(user.role, 'NOTIFICATIONS')}
+                onClick={() => onOpenChange(false)}
+                className="text-xs font-semibold text-[var(--pd-primary)] hover:underline"
+              >
+                View all notifications & preferences
+              </Link>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

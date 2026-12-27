@@ -14,10 +14,13 @@ import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
 import { DashboardShell } from '../components/DashboardShell';
 import {
   MetricCard,
+  NotificationsPanel,
+  VehicleAvailabilityPanel,
   WorkspaceAlert,
   WorkspaceSkeleton,
   buildRoleNavItems,
   getRoleSectionLabel,
+  type VehicleAvailabilityBlock,
 } from '../components/workspace';
 import {
   Button,
@@ -55,7 +58,14 @@ interface OwnerLedgerItem {
   ownerShareNgn: number;
 }
 
-type OwnerTab = 'OVERVIEW' | 'VEHICLES' | 'BOOKINGS' | 'EARNINGS' | 'SETTINGS';
+type OwnerTab =
+  | 'OVERVIEW'
+  | 'VEHICLES'
+  | 'AVAILABILITY'
+  | 'BOOKINGS'
+  | 'EARNINGS'
+  | 'NOTIFICATIONS'
+  | 'SETTINGS';
 
 const VEHICLE_FEATURES = [
   'Full AC',
@@ -70,8 +80,10 @@ const VEHICLE_FEATURES = [
 const OWNER_TABS = [
   'OVERVIEW',
   'VEHICLES',
+  'AVAILABILITY',
   'BOOKINGS',
   'EARNINGS',
+  'NOTIFICATIONS',
   'SETTINGS',
 ] as const;
 
@@ -108,6 +120,9 @@ export function OwnerDashboard() {
   } | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const [availabilityBlocks, setAvailabilityBlocks] = useState<
+    VehicleAvailabilityBlock[]
+  >([]);
   const [completedEarningsNgn, setCompletedEarningsNgn] = useState(0);
   const [pendingEarningsNgn, setPendingEarningsNgn] = useState(0);
   const [completedRentalsCount, setCompletedRentalsCount] = useState(0);
@@ -170,12 +185,6 @@ export function OwnerDashboard() {
   const [newPhotoCaption, setNewPhotoCaption] = useState('');
   const [newPhotoPrimary, setNewPhotoPrimary] = useState(false);
 
-  // Maintenance Block State
-  const [blockVehicleId, setBlockVehicleId] = useState('');
-  const [blockStart, setBlockStart] = useState('');
-  const [blockEnd, setBlockEnd] = useState('');
-  const [blockReason, setBlockReason] = useState('Scheduled Maintenance');
-
   // Fleet Profile Settings State
   const [companyName, setCompanyName] = useState('');
   const [ownerLocation, setOwnerLocation] = useState(LAGOS_LOCATIONS[0]);
@@ -193,6 +202,7 @@ export function OwnerDashboard() {
         };
         vehicles: Vehicle[];
         bookings: BookingRecord[];
+        availabilityBlocks?: VehicleAvailabilityBlock[];
         completedEarningsNgn: number;
         pendingEarningsNgn: number;
         completedRentalsCount: number;
@@ -204,13 +214,11 @@ export function OwnerDashboard() {
       setContactPhone(res.owner.contactPhone || '');
       setVehicles(res.vehicles);
       setBookings(res.bookings);
+      setAvailabilityBlocks(res.availabilityBlocks || []);
       setCompletedEarningsNgn(res.completedEarningsNgn || 0);
       setPendingEarningsNgn(res.pendingEarningsNgn || 0);
       setCompletedRentalsCount(res.completedRentalsCount || 0);
       setEarningsLedger(res.earningsLedger || []);
-      if (res.vehicles.length > 0 && !blockVehicleId) {
-        setBlockVehicleId(String(res.vehicles[0].id));
-      }
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : 'Unable to load fleet dashboard.'
@@ -218,7 +226,7 @@ export function OwnerDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [blockVehicleId]);
+  }, []);
 
   useEffect(() => {
     loadOwner();
@@ -393,28 +401,6 @@ export function OwnerDashboard() {
     }
   }
 
-  async function handleBlockDates(e: React.FormEvent) {
-    e.preventDefault();
-    if (!blockVehicleId) return;
-    setError(null);
-    try {
-      await apiRequest('/api/owner/availability', {
-        method: 'POST',
-        body: JSON.stringify({
-          vehicleId: Number(blockVehicleId),
-          startDate: blockStart,
-          endDate: blockEnd,
-          reason: blockReason,
-        }),
-      });
-      setBlockStart('');
-      setBlockEnd('');
-      setMessage('Vehicle maintenance window saved.');
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to save blocked dates.');
-    }
-  }
-
   async function handleSaveFleetProfile(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -478,6 +464,7 @@ export function OwnerDashboard() {
 
   const navItems = buildRoleNavItems('VEHICLE_OWNER', {
     VEHICLES: vehicles.length > 0 ? vehicles.length : undefined,
+    AVAILABILITY: availabilityBlocks.length > 0 ? availabilityBlocks.length : undefined,
     BOOKINGS: pendingBookings.length > 0 ? pendingBookings.length : undefined,
   });
 
@@ -1322,48 +1309,33 @@ export function OwnerDashboard() {
           )}
 
           {vehicles.length > 0 ? (
-            <Card className="p-6">
-              <h3 className="font-display text-base font-semibold text-[var(--pd-ink)]">
-                Block Vehicle Maintenance Dates
-              </h3>
-              <form
-                onSubmit={handleBlockDates}
-                className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-5"
+            <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[var(--pd-ink)]">
+                  Vehicle Availability Calendar
+                </h3>
+                <p className="mt-0.5 text-xs text-[var(--pd-ink-muted)]">
+                  View active bookings, schedule maintenance blackouts, and remove blocked dates across your fleet.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setTab('AVAILABILITY')}
               >
-                <Select
-                  value={blockVehicleId}
-                  onChange={(e) => setBlockVehicleId(e.target.value)}
-                >
-                  {vehicles.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.year} {v.make} {v.model} ({v.plateNumber})
-                    </option>
-                  ))}
-                </Select>
-                <Input
-                  type="date"
-                  value={blockStart}
-                  onChange={(e) => setBlockStart(e.target.value)}
-                  required
-                />
-                <Input
-                  type="date"
-                  value={blockEnd}
-                  onChange={(e) => setBlockEnd(e.target.value)}
-                  required
-                />
-                <Input
-                  value={blockReason}
-                  onChange={(e) => setBlockReason(e.target.value)}
-                  placeholder="Reason"
-                />
-                <Button type="submit" variant="secondary">
-                  Block Dates
-                </Button>
-              </form>
+                Open Availability Calendar ({availabilityBlocks.length})
+              </Button>
             </Card>
           ) : null}
         </div>
+      ) : tab === 'AVAILABILITY' ? (
+        <VehicleAvailabilityPanel
+          vehicles={vehicles}
+          bookings={bookings}
+          blocks={availabilityBlocks}
+          onChanged={loadOwner}
+        />
       ) : tab === 'BOOKINGS' ? (
         <div className="space-y-5">
           <div className="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-[var(--pd-border)] bg-[var(--pd-surface)] p-1">
@@ -1547,6 +1519,8 @@ export function OwnerDashboard() {
             </Card>
           )}
         </div>
+      ) : tab === 'NOTIFICATIONS' ? (
+        <NotificationsPanel />
       ) : (
         <div className="space-y-6">
           <Card className="p-6">

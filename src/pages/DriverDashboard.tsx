@@ -13,6 +13,7 @@ import { DashboardShell } from '../components/DashboardShell';
 import { DocumentPreviewModal } from '../components/DocumentPreviewModal';
 import {
   MetricCard,
+  NotificationsPanel,
   WorkspaceAlert,
   WorkspaceSkeleton,
   buildRoleNavItems,
@@ -75,7 +76,14 @@ interface DriverLedgerItem {
   driverShareNgn: number;
 }
 
-type DriverTab = 'OVERVIEW' | 'JOBS' | 'AVAILABILITY' | 'EARNINGS' | 'PROFILE' | 'SETTINGS';
+type DriverTab =
+  | 'OVERVIEW'
+  | 'JOBS'
+  | 'AVAILABILITY'
+  | 'EARNINGS'
+  | 'PROFILE'
+  | 'NOTIFICATIONS'
+  | 'SETTINGS';
 
 const DRIVER_CATEGORIES = [
   'Executive Chauffeur',
@@ -91,6 +99,7 @@ const DRIVER_TABS = [
   'AVAILABILITY',
   'EARNINGS',
   'PROFILE',
+  'NOTIFICATIONS',
   'SETTINGS',
 ] as const;
 
@@ -1168,6 +1177,8 @@ export function DriverDashboard() {
             </div>
           </Card>
         </div>
+      ) : tab === 'NOTIFICATIONS' ? (
+        <NotificationsPanel />
       ) : (
         <AccountSettingsPanel />
       )}

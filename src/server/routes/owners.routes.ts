@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createOwnerAvailabilityBlock,
   decideOwnerBooking,
+  deleteOwnerAvailabilityBlock,
   getOwnerDashboard,
   updateOwnerProfile,
 } from '../controllers/owners.controller.ts';
@@ -27,6 +28,12 @@ export function createOwnersRouter(): Router {
     requireAuth,
     requireRole('VEHICLE_OWNER', 'ADMIN'),
     createOwnerAvailabilityBlock
+  );
+  router.delete(
+    '/availability/:id',
+    requireAuth,
+    requireRole('VEHICLE_OWNER', 'ADMIN'),
+    deleteOwnerAvailabilityBlock
   );
   router.post(
     '/bookings/:id/decision',

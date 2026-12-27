@@ -7,6 +7,7 @@ import {
   driverProfiles,
   payments,
   platformSettings,
+  transactions,
   users,
   vehicleOwners,
   vehicles,
@@ -395,6 +396,89 @@ export class AdminRepository {
         target: platformSettings.key,
         set: { value: String(rate), updatedAt: new Date() },
       });
+  }
+
+  async getPaymentsLedger() {
+    const [paidAgg] = await db
+      .select({
+        total: sql<number>`coalesce(sum(${payments.amountNgn}), 0)`,
+      })
+      .from(payments)
+      .where(eq(payments.status, 'PAID'));
+
+    const [refundedAgg] = await db
+      .select({
+        total: sql<number>`coalesce(sum(${payments.amountNgn}), 0)`,
+      })
+      .from(payments)
+      .where(eq(payments.status, 'REFUNDED'));
+
+    const [commissionAgg] = await db
+      .select({
+        total: sql<number>`coalesce(sum(${transactions.amountNgn}), 0)`,
+      })
+      .from(transactions)
+      .where(eq(transactions.type, 'PLATFORM_COMMISSION'));
+
+    const [pendingAgg] = await db
+      .select({ total: count() })
+      .from(payments)
+      .where(eq(payments.status, 'PENDING'));
+
+    const paymentRows = await db
+      .select({
+        id: payments.id,
+        bookingId: payments.bookingId,
+        bookingCode: bookings.bookingCode,
+        customerName: bookings.customerName,
+        customerEmail: bookings.customerEmail,
+        bookingStatus: bookings.status,
+        reference: payments.reference,
+        provider: payments.provider,
+        amountNgn: payments.amountNgn,
+        currency: payments.currency,
+        status: payments.status,
+        channel: payments.channel,
+        paidAt: payments.paidAt,
+        createdAt: payments.createdAt,
+      })
+      .from(payments)
+      .leftJoin(bookings, eq(payments.bookingId, bookings.id))
+      .orderBy(desc(payments.createdAt))
+      .limit(100);
+
+    const transactionRows = await db
+      .select({
+        id: transactions.id,
+        paymentId: transactions.paymentId,
+        bookingId: transactions.bookingId,
+        bookingCode: bookings.bookingCode,
+        userId: transactions.userId,
+        userFullName: users.fullName,
+        userEmail: users.email,
+        type: transactions.type,
+        amountNgn: transactions.amountNgn,
+        status: transactions.status,
+        reference: transactions.reference,
+        description: transactions.description,
+        createdAt: transactions.createdAt,
+      })
+      .from(transactions)
+      .leftJoin(bookings, eq(transactions.bookingId, bookings.id))
+      .leftJoin(users, eq(transactions.userId, users.id))
+      .orderBy(desc(transactions.createdAt))
+      .limit(100);
+
+    return {
+      summary: {
+        totalPaidNgn: Number(paidAgg?.total ?? 0),
+        totalRefundedNgn: Number(refundedAgg?.total ?? 0),
+        totalCommissionNgn: Number(commissionAgg?.total ?? 0),
+        pendingPaymentsCount: Number(pendingAgg?.total ?? 0),
+      },
+      payments: paymentRows,
+      transactions: transactionRows,
+    };
   }
 }
 

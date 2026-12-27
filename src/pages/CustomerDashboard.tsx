@@ -13,6 +13,7 @@ import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
 import { DashboardShell } from '../components/DashboardShell';
 import {
   MetricCard,
+  NotificationsPanel,
   WorkspaceAlert,
   WorkspaceSkeleton,
   buildRoleNavItems,
@@ -50,9 +51,9 @@ interface PaymentRecord {
   createdAt: string;
 }
 
-type CustomerTab = 'BOOKINGS' | 'PAYMENTS' | 'SETTINGS';
+type CustomerTab = 'BOOKINGS' | 'PAYMENTS' | 'NOTIFICATIONS' | 'SETTINGS';
 
-const CUSTOMER_TABS = ['BOOKINGS', 'PAYMENTS', 'SETTINGS'] as const;
+const CUSTOMER_TABS = ['BOOKINGS', 'PAYMENTS', 'NOTIFICATIONS', 'SETTINGS'] as const;
 
 export function CustomerDashboard() {
   const { user } = useAuth();
@@ -740,6 +741,8 @@ export function CustomerDashboard() {
               </table>
             </Card>
           )
+        ) : tab === 'NOTIFICATIONS' ? (
+          <NotificationsPanel />
         ) : (
           <div className="space-y-5">
             {profilePct < 100 ? (

@@ -235,6 +235,16 @@ export async function getAdminAuditLogs(_req: AuthRequest, res: Response) {
   }
 }
 
+export async function getAdminPaymentsLedger(_req: AuthRequest, res: Response) {
+  try {
+    const payload = await adminService.getPaymentsLedger();
+    res.json(payload);
+  } catch (err) {
+    console.error('Get admin payments ledger error:', err);
+    res.status(500).json({ error: 'Unable to load payments ledger.' });
+  }
+}
+
 export async function updateCommissionSettings(
   req: AuthRequest,
   res: Response

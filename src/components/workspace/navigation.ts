@@ -1,10 +1,12 @@
 import type React from 'react';
 import {
+  Bell,
   Calendar,
   CalendarOff,
   Car,
   CreditCard,
   DollarSign,
+  FileText,
   LayoutDashboard,
   Percent,
   Plus,
@@ -54,6 +56,12 @@ export const ROLE_NAV_DEFINITIONS: Record<UserRole, readonly WorkspaceNavDefinit
       icon: CreditCard,
     },
     {
+      id: 'NOTIFICATIONS',
+      label: 'Notifications',
+      sectionLabel: 'Notifications & Alerts',
+      icon: Bell,
+    },
+    {
       id: 'SETTINGS',
       label: 'Account Settings',
       sectionLabel: 'Account Settings',
@@ -92,6 +100,12 @@ export const ROLE_NAV_DEFINITIONS: Record<UserRole, readonly WorkspaceNavDefinit
       icon: UserCheck,
     },
     {
+      id: 'NOTIFICATIONS',
+      label: 'Notifications',
+      sectionLabel: 'Notifications & Alerts',
+      icon: Bell,
+    },
+    {
       id: 'SETTINGS',
       label: 'Account Settings',
       sectionLabel: 'Account Settings',
@@ -112,6 +126,12 @@ export const ROLE_NAV_DEFINITIONS: Record<UserRole, readonly WorkspaceNavDefinit
       icon: Car,
     },
     {
+      id: 'AVAILABILITY',
+      label: 'Availability',
+      sectionLabel: 'Vehicle Availability',
+      icon: CalendarOff,
+    },
+    {
       id: 'BOOKINGS',
       label: 'Rental Bookings',
       sectionLabel: 'Rental Bookings',
@@ -122,6 +142,12 @@ export const ROLE_NAV_DEFINITIONS: Record<UserRole, readonly WorkspaceNavDefinit
       label: 'Earnings',
       sectionLabel: 'Earnings',
       icon: DollarSign,
+    },
+    {
+      id: 'NOTIFICATIONS',
+      label: 'Notifications',
+      sectionLabel: 'Notifications & Alerts',
+      icon: Bell,
     },
     {
       id: 'SETTINGS',
@@ -144,10 +170,28 @@ export const ROLE_NAV_DEFINITIONS: Record<UserRole, readonly WorkspaceNavDefinit
       icon: Calendar,
     },
     {
+      id: 'PAYMENTS',
+      label: 'Payments Ledger',
+      sectionLabel: 'Payments & Ledger',
+      icon: CreditCard,
+    },
+    {
       id: 'USERS',
       label: 'Users & Roles',
       sectionLabel: 'Users & Roles',
       icon: Users,
+    },
+    {
+      id: 'AUDIT',
+      label: 'Audit Log',
+      sectionLabel: 'Security Audit Log',
+      icon: FileText,
+    },
+    {
+      id: 'NOTIFICATIONS',
+      label: 'Notifications',
+      sectionLabel: 'Notifications & Alerts',
+      icon: Bell,
     },
     {
       id: 'SETTINGS',

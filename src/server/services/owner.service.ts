@@ -24,7 +24,7 @@ export class OwnerService {
       throw new OwnerHttpError(404, 'Vehicle owner profile not found.');
     }
 
-    const { ownerVehicles, galleryRows, bookingRows, paidPayments } =
+    const { ownerVehicles, galleryRows, bookingRows, paidPayments, blocks } =
       await this.repo.findOwnerDashboardData(owner.id);
 
     const imagesByVehicle = new Map<number, typeof galleryRows>();
@@ -105,10 +105,20 @@ export class OwnerService {
       (b) => b.status === 'COMPLETED'
     ).length;
 
+    const availabilityBlocks = blocks.map((bl) => {
+      const v = vehicleMap.get(bl.targetId);
+      return {
+        ...bl,
+        vehicleName: v ? `${v.year} ${v.make} ${v.model}` : null,
+        plateNumber: v ? v.plateNumber : null,
+      };
+    });
+
     return {
       owner,
       vehicles: enrichedVehicles,
       bookings: ownerBookings,
+      availabilityBlocks,
       earningsNgn: completedEarningsNgn,
       completedEarningsNgn,
       pendingEarningsNgn,
@@ -153,6 +163,22 @@ export class OwnerService {
     });
 
     return { block };
+  }
+
+  async deleteAvailabilityBlock(userId: number, blockId: number) {
+    const owner = await this.repo.findByUserId(userId);
+    if (!owner) {
+      throw new OwnerHttpError(404, 'Vehicle owner profile not found.');
+    }
+
+    const { ownerVehicles } = await this.repo.findOwnerDashboardData(owner.id);
+    const vehicleIds = ownerVehicles.map((v) => v.id);
+    const deleted = await this.repo.deleteAvailabilityBlock(blockId, vehicleIds);
+    if (!deleted) {
+      throw new OwnerHttpError(404, 'Availability block not found.');
+    }
+
+    return { deleted: true as const };
   }
 
   async decideBookingRental(params: {

@@ -3,6 +3,7 @@ import { BookingServiceError, mapPostgresBookingError } from '../bookings.ts';
 import type { AuthRequest } from '../middleware/auth.middleware.ts';
 import { PaymentServiceError } from '../paystack.ts';
 import { OwnerHttpError, ownerService } from '../services/owner.service.ts';
+import { parsePositiveIntId } from '../utils/parsers.ts';
 import {
   validateOwnerAvailabilityBody,
   validateOwnerBookingDecisionRequest,
@@ -60,6 +61,29 @@ export async function createOwnerAvailabilityBlock(
     }
     console.error('Owner availability block error:', err);
     res.status(500).json({ error: 'Unable to save availability block.' });
+  }
+}
+
+export async function deleteOwnerAvailabilityBlock(
+  req: AuthRequest,
+  res: Response
+) {
+  try {
+    const blockId = parsePositiveIntId(req.params.id);
+    if (blockId === null) {
+      return res.status(400).json({ error: 'Invalid availability block ID.' });
+    }
+    const payload = await ownerService.deleteAvailabilityBlock(
+      req.authUser!.id,
+      blockId
+    );
+    res.json(payload);
+  } catch (err) {
+    if (err instanceof OwnerHttpError) {
+      return res.status(err.statusCode).json({ error: err.message });
+    }
+    console.error('Delete owner availability block error:', err);
+    res.status(500).json({ error: 'Unable to remove availability block.' });
   }
 }
 

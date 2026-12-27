@@ -24,6 +24,13 @@ export {
   type NotificationMenuProps,
 } from './NotificationMenu';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
+export { AdminAuditLogPanel } from './AdminAuditLogPanel';
+export { AdminPaymentsLedgerPanel } from './AdminPaymentsLedgerPanel';
+export { NotificationsPanel } from './NotificationsPanel';
+export {
+  VehicleAvailabilityPanel,
+  type VehicleAvailabilityBlock,
+} from './VehicleAvailabilityPanel';
 export {
   ROLE_NAV_DEFINITIONS,
   buildRoleNavItems,

@@ -4,7 +4,10 @@ import { AccountSettingsPanel } from '../components/AccountSettingsPanel';
 import { DashboardShell } from '../components/DashboardShell';
 import { DocumentPreviewModal } from '../components/DocumentPreviewModal';
 import {
+  AdminAuditLogPanel,
+  AdminPaymentsLedgerPanel,
   MetricCard,
+  NotificationsPanel,
   WorkspaceAlert,
   WorkspaceSkeleton,
   buildRoleNavItems,
@@ -78,9 +81,24 @@ interface AdminOverview {
   }[];
 }
 
-type AdminTab = 'VERIFICATIONS' | 'BOOKINGS' | 'USERS' | 'SETTINGS';
+type AdminTab =
+  | 'VERIFICATIONS'
+  | 'BOOKINGS'
+  | 'PAYMENTS'
+  | 'USERS'
+  | 'AUDIT'
+  | 'NOTIFICATIONS'
+  | 'SETTINGS';
 
-const ADMIN_TABS = ['VERIFICATIONS', 'BOOKINGS', 'USERS', 'SETTINGS'] as const;
+const ADMIN_TABS = [
+  'VERIFICATIONS',
+  'BOOKINGS',
+  'PAYMENTS',
+  'USERS',
+  'AUDIT',
+  'NOTIFICATIONS',
+  'SETTINGS',
+] as const;
 
 export function AdminDashboard() {
   const { user } = useAuth();
@@ -560,6 +578,8 @@ export function AdminDashboard() {
                 </tbody>
               </table>
             </Card>
+          ) : tab === 'PAYMENTS' ? (
+            <AdminPaymentsLedgerPanel />
           ) : tab === 'USERS' ? (
             <Card className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -609,6 +629,10 @@ export function AdminDashboard() {
                 </tbody>
               </table>
             </Card>
+          ) : tab === 'AUDIT' ? (
+            <AdminAuditLogPanel />
+          ) : tab === 'NOTIFICATIONS' ? (
+            <NotificationsPanel />
           ) : (
             <div className="space-y-6">
               <Card className="max-w-md p-6">

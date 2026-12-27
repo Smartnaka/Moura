@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import {
+  availabilityBlocks,
   bookings,
   bookingStatusLogs,
   driverProfiles,
@@ -78,7 +79,36 @@ export class OwnerRepository {
             )
         : [];
 
-    return { ownerVehicles, galleryRows, bookingRows, paidPayments };
+    const blocks =
+      vehicleIds.length > 0
+        ? await db
+            .select()
+            .from(availabilityBlocks)
+            .where(
+              and(
+                eq(availabilityBlocks.targetType, 'VEHICLE'),
+                inArray(availabilityBlocks.targetId, vehicleIds)
+              )
+            )
+            .orderBy(desc(availabilityBlocks.startDate))
+        : [];
+
+    return { ownerVehicles, galleryRows, bookingRows, paidPayments, blocks };
+  }
+
+  async deleteAvailabilityBlock(blockId: number, vehicleIds: number[]) {
+    if (vehicleIds.length === 0) return null;
+    const [deleted] = await db
+      .delete(availabilityBlocks)
+      .where(
+        and(
+          eq(availabilityBlocks.id, blockId),
+          eq(availabilityBlocks.targetType, 'VEHICLE'),
+          inArray(availabilityBlocks.targetId, vehicleIds)
+        )
+      )
+      .returning();
+    return deleted ?? null;
   }
 
   async updateOwnerProfile(params: {

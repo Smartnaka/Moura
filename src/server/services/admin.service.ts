@@ -295,6 +295,10 @@ export class AdminService {
     return { logs: status.recentAuditLogs };
   }
 
+  async getPaymentsLedger() {
+    return this.repo.getPaymentsLedger();
+  }
+
   async updateCommissionRate(commissionRatePct: number) {
     await this.repo.upsertCommissionRate(commissionRatePct);
     return { commissionRatePct };

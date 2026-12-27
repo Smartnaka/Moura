@@ -5,6 +5,7 @@ import {
   getAdminAuditLogs,
   getAdminBootstrapStatus,
   getAdminOverview,
+  getAdminPaymentsLedger,
   refundAdminBooking,
   updateAdminBooking,
   updateAdminUser,
@@ -95,6 +96,14 @@ export function createAdminRouter(): Router {
     requireRole('ADMIN'),
     adminSensitiveRateLimit,
     deactivateAdminBootstrap
+  );
+
+  router.get(
+    '/payments',
+    requireAuth,
+    requireRole('ADMIN'),
+    adminReadRateLimit,
+    getAdminPaymentsLedger
   );
 
   router.get(
