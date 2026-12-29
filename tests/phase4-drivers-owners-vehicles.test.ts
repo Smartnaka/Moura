@@ -391,12 +391,26 @@ test('3. DriverService enforces verification, document privacy, PII redaction, e
             vehicleYear: 2023,
           },
         ],
-        paidPayments: [
+        payoutTransactions: [
           {
             bookingId: 101,
-            reference: 'PAY-101',
-            status: 'PAID',
-            paidAt: new Date('2026-01-03T01:00:00Z'),
+            bookingCode: 'PD-101',
+            serviceType: 'CHAUFFEUR_CAR',
+            reference: 'PAYOUT-101',
+            amountNgn: 40000,
+            status: 'SETTLED',
+            description: 'Driver payout for PD-101',
+            createdAt: new Date('2026-01-03T01:00:00Z'),
+          },
+          {
+            bookingId: 100,
+            bookingCode: 'PD-100',
+            serviceType: 'DRIVER_HIRE',
+            reference: 'PAYOUT-100',
+            amountNgn: 15000,
+            status: 'PROCESSING',
+            description: 'Driver payout for PD-100',
+            createdAt: new Date('2026-01-02T01:00:00Z'),
           },
         ],
         blocks: [],
@@ -442,7 +456,11 @@ test('3. DriverService enforces verification, document privacy, PII redaction, e
   assert.equal(dashboard.bookings[1].customerEmail, '');
   assert.equal(dashboard.bookings[1].customerPhone, '+2348022222222');
   assert.equal(dashboard.bookings[1].vehicleName, '2023 Toyota Camry');
-  assert.equal(dashboard.completedEarningsNgn, 50000);
+  assert.equal(dashboard.completedEarningsNgn, 40000);
+  assert.equal(dashboard.pendingEarningsNgn, 15000);
+  assert.equal(dashboard.earningsLedger.length, 2);
+  assert.equal(dashboard.earningsLedger[0].amountNgn, 40000);
+  assert.equal(dashboard.earningsLedger[0].reference, 'PAYOUT-101');
   assert.equal(dashboard.completedJobsCount, 1);
 
   await assert.rejects(
