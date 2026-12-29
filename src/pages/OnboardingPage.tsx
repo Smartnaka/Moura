@@ -1039,7 +1039,7 @@ export function OnboardingPage() {
 
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-[var(--pd-ink)]">
-                  Upload Scan or Photo (optional, PNG/JPEG/PDF under 600KB)
+                  Upload Scan or Photo (required, PNG/JPEG/WEBP/PDF under 650KB)
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
@@ -1060,7 +1060,7 @@ export function OnboardingPage() {
                       }}
                     />
                   </label>
-                  <Button type="submit" variant="secondary" size="sm" disabled={saving}>
+                  <Button type="submit" variant="secondary" size="sm" disabled={saving || !docFileUrl}>
                     {saving ? 'Submitting...' : 'Submit Document'}
                   </Button>
                 </div>
