@@ -212,6 +212,14 @@ test('2. Driver, Owner, and Vehicle validators enforce input bounds, safe image/
     }).ok,
     false
   );
+  assert.equal(
+    validateUploadDriverDocumentBody({
+      docType: 'DRIVERS_LICENSE',
+      documentNumber: 'LIC-998877',
+    }).ok,
+    false,
+    'A document number without a supporting scan must not enter the review queue'
+  );
   const validDoc = validateUploadDriverDocumentBody({
     docType: 'DRIVERS_LICENSE',
     documentNumber: '  LIC-998877 ',
