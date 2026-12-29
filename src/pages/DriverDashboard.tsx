@@ -72,10 +72,10 @@ interface DriverLedgerItem {
   serviceType: string;
   status: string;
   reference: string;
-  paidAt: string;
-  grossSubtotalNgn: number;
-  platformFeeNgn: number;
-  driverShareNgn: number;
+  amountNgn: number;
+  status: string;
+  description: string;
+  createdAt: string;
 }
 
 type DriverTab =
@@ -218,6 +218,7 @@ export function DriverDashboard() {
 
   async function handleQuickAvailability(nextStatus: string) {
     setError(null);
+    const previousStatus = availabilityStatus;
     setAvailabilityStatus(nextStatus);
     try {
       await apiRequest('/api/driver/profile', {
@@ -227,6 +228,7 @@ export function DriverDashboard() {
       setMessage(`Availability status updated to ${getStatusLabel(nextStatus)}.`);
       loadDriver();
     } catch (err: unknown) {
+      setAvailabilityStatus(previousStatus);
       setError(err instanceof Error ? err.message : 'Failed to update status.');
     }
   }
@@ -296,7 +298,12 @@ export function DriverDashboard() {
         method: 'POST',
         body: JSON.stringify({
           startDate: blockStart,
-          endDate: blockEnd,
+          // The date picker is inclusive; the API stores end-exclusive windows.
+          endDate: (() => {
+            const exclusiveEnd = new Date(`${blockEnd}T00:00:00.000Z`);
+            exclusiveEnd.setUTCDate(exclusiveEnd.getUTCDate() + 1);
+            return exclusiveEnd.toISOString();
+          })(),
           reason: blockReason,
         }),
       });
@@ -398,7 +405,7 @@ export function DriverDashboard() {
       workspaceLabel={getWorkspaceLabel('DRIVER')}
       sectionLabel={getRoleSectionLabel('DRIVER', tab)}
       title={`Driver Console · ${profile?.fullName || user?.fullName || ''}`}
-      subtitle="Manage assignments, availability windows, verification documents, and verified payouts."
+      subtitle="Manage assignments, availability, verification documents, and payout records."
       navItems={navItems}
       activeNav={tab}
       onNavChange={(id) => setTab(id as DriverTab)}
@@ -496,7 +503,7 @@ export function DriverDashboard() {
               value={formatNaira(completedEarningsNgn)}
             />
             <MetricCard
-              label="Pending / Active Earnings"
+              label="Pending Payouts"
               value={formatNaira(pendingEarningsNgn)}
             />
             <MetricCard label="Completed Jobs" value={completedJobsCount} />
@@ -595,7 +602,7 @@ export function DriverDashboard() {
                           <p className="text-[var(--pd-ink-muted)]">{b.pickupLocation}</p>
                         </div>
                         <span className="font-mono font-semibold text-[var(--pd-primary)] tabular-nums">
-                          {formatNaira(b.subtotalNgn)}
+                          {getStatusLabel(b.status)}
                         </span>
                       </div>
                     ))}
@@ -756,6 +763,7 @@ export function DriverDashboard() {
                     <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">Start</label>
                     <Input
                       type="date"
+                      min={new Date().toISOString().slice(0, 10)}
                       value={blockStart}
                       onChange={(e) => setBlockStart(e.target.value)}
                       required
@@ -765,6 +773,7 @@ export function DriverDashboard() {
                     <label className="mb-1 block text-xs text-[var(--pd-ink-muted)]">End</label>
                     <Input
                       type="date"
+                      min={blockStart || new Date().toISOString().slice(0, 10)}
                       value={blockEnd}
                       onChange={(e) => setBlockEnd(e.target.value)}
                       required
@@ -804,7 +813,7 @@ export function DriverDashboard() {
                     <div>
                       <p className="font-mono font-medium text-[var(--pd-ink)] tabular-nums">
                         {new Date(bl.startDate).toLocaleDateString('en-NG')} –{' '}
-                        {new Date(bl.endDate).toLocaleDateString('en-NG')}
+                        {new Date(new Date(bl.endDate).getTime() - 24 * 60 * 60 * 1000).toLocaleDateString('en-NG')}
                       </p>
                       <p className="mt-0.5 text-[var(--pd-ink-muted)]">{bl.reason}</p>
                     </div>
@@ -830,7 +839,7 @@ export function DriverDashboard() {
               value={formatNaira(completedEarningsNgn)}
             />
             <MetricCard
-              label="Pending Escrowed Earnings"
+              label="Pending Payouts"
               value={formatNaira(pendingEarningsNgn)}
             />
             <MetricCard label="Completed Paid Jobs" value={completedJobsCount} />
@@ -838,8 +847,8 @@ export function DriverDashboard() {
 
           {earningsLedger.length === 0 ? (
             <EmptyState
-              title="No verified trip earnings yet"
-              description="Confirmed bookings with verified customer Paystack payments will appear in your driver earnings ledger."
+              title="No payout records yet"
+              description="Customer booking payments are not driver payouts. Your earnings will appear here only after a driver payout is recorded in Moura's transaction ledger."
             />
           ) : (
             <div className="space-y-4">
@@ -854,14 +863,14 @@ export function DriverDashboard() {
                     const stamp = new Date().toISOString().slice(0, 10);
                     downloadCsv(
                       `moura-driver-earnings-${stamp}.csv`,
-                      ['Booking Code', 'Paystack Ref', 'Service Type', 'Driver Share (NGN)', 'Status', 'Paid Date'],
+                      ['Booking Code', 'Payout Reference', 'Service Type', 'Payout Amount (NGN)', 'Payout Status', 'Created Date'],
                       earningsLedger.map((item) => [
                         item.bookingCode,
                         item.reference,
                         item.serviceType,
-                        item.driverShareNgn,
+                        item.amountNgn,
                         item.status,
-                        item.paidAt,
+                        item.createdAt,
                       ])
                     );
                   }}
@@ -876,11 +885,11 @@ export function DriverDashboard() {
                 <thead className="border-b border-[var(--pd-border)] bg-[var(--pd-bg)] text-xs font-semibold text-[var(--pd-ink-muted)]">
                   <tr>
                     <th className="px-4 py-3">Booking</th>
-                    <th className="px-4 py-3">Paystack Ref</th>
+                    <th className="px-4 py-3">Payout Reference</th>
                     <th className="px-4 py-3">Service</th>
-                    <th className="px-4 py-3 text-right">Driver Share</th>
-                    <th className="px-4 py-3">Trip Status</th>
-                    <th className="px-4 py-3">Paid Date</th>
+                    <th className="px-4 py-3 text-right">Payout Amount</th>
+                    <th className="px-4 py-3">Payout Status</th>
+                    <th className="px-4 py-3">Created Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--pd-border)]">
@@ -904,13 +913,13 @@ export function DriverDashboard() {
                         {getStatusLabel(item.serviceType)}
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-semibold text-[var(--pd-ink)] tabular-nums">
-                        {formatNaira(item.driverShareNgn)}
+                        {formatNaira(item.amountNgn)}
                       </td>
                       <td className="px-4 py-3">
                         <StatusText status={item.status} />
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-[var(--pd-ink-subtle)] tabular-nums">
-                        {formatDateTimeFull(item.paidAt)}
+                        {formatDateTimeFull(item.createdAt)}
                       </td>
                     </tr>
                   ))}
@@ -1130,7 +1139,7 @@ export function DriverDashboard() {
               <StatusText status={profile?.verificationStatus || 'PENDING'} />
             </div>
             <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
-              Upload your FRSC Driver’s Licence, LASDRI certificate, NIN, and Police Background Clearance.
+              Upload a clear scan or photo of each document. Accepted formats: PNG, JPEG, WEBP, or PDF (max 650KB).
             </p>
 
             <form onSubmit={handleUploadDocument} className="mt-4 space-y-3">
@@ -1149,7 +1158,7 @@ export function DriverDashboard() {
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] px-4 py-2 text-xs font-medium text-[var(--pd-ink)] hover:bg-[var(--pd-surface-muted)]">
                   <FileCheck2 className="h-3.5 w-3.5" />
-                  <span>{docFileUrl ? 'File Attached' : 'Attach Scan (Optional)'}</span>
+                  <span>{docFileUrl ? 'File Attached' : 'Attach Scan (Required)'}</span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp,application/pdf"
@@ -1165,7 +1174,7 @@ export function DriverDashboard() {
                     }}
                   />
                 </label>
-                <Button type="submit" variant="secondary" size="sm">
+                <Button type="submit" variant="secondary" size="sm" disabled={!docFileUrl}>
                   Submit Document
                 </Button>
               </div>
