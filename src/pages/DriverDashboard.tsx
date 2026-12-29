@@ -1148,7 +1148,7 @@ export function DriverDashboard() {
               <StatusText status={profile?.verificationStatus || 'PENDING'} />
             </div>
             <p className="mt-1 text-xs text-[var(--pd-ink-muted)]">
-              Required: FRSC Driver’s Licence, LASDRI certificate, and NIN. Upload a clear scan or photo (PNG, JPEG, WEBP, or PDF; max 650KB). Submitted: ${REQUIRED_DRIVER_DOC_TYPES.length - missingRequiredDocs.length}/${REQUIRED_DRIVER_DOC_TYPES.length} required documents.
+              Required: FRSC Driver’s Licence, LASDRI certificate, and NIN. Upload a clear scan or photo (PNG, JPEG, WEBP, or PDF; max 650KB). Submitted: {REQUIRED_DRIVER_DOC_TYPES.length - missingRequiredDocs.length}/{REQUIRED_DRIVER_DOC_TYPES.length} required documents.
             </p>
 
             <form onSubmit={handleUploadDocument} className="mt-4 space-y-3">
