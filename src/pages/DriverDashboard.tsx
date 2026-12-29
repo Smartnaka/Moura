@@ -73,7 +73,6 @@ interface DriverLedgerItem {
   status: string;
   reference: string;
   amountNgn: number;
-  status: string;
   description: string;
   createdAt: string;
 }
@@ -499,7 +498,7 @@ export function DriverDashboard() {
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <MetricCard
-              label="Completed Earnings"
+              label="Settled Payouts"
               value={formatNaira(completedEarningsNgn)}
             />
             <MetricCard
