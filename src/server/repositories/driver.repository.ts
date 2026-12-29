@@ -8,6 +8,7 @@ import {
   driverProfiles,
   payments,
   reviews,
+  transactions,
   users,
   vehicles,
 } from '../../db/schema.ts';
@@ -154,7 +155,7 @@ export class DriverRepository {
     };
   }
 
-  async findDriverDashboardData(driverId: number) {
+  async findDriverDashboardData(driverId: number, driverUserId: number) {
     const docs = await db
       .select()
       .from(driverDocuments)
@@ -173,24 +174,27 @@ export class DriverRepository {
       .where(eq(bookings.driverId, driverId))
       .orderBy(desc(bookings.createdAt));
 
-    const bookingIds = bookingRows.map((r) => r.booking.id);
-    const paidPayments =
-      bookingIds.length > 0
-        ? await db
-            .select({
-              bookingId: payments.bookingId,
-              reference: payments.reference,
-              status: payments.status,
-              paidAt: payments.paidAt,
-            })
-            .from(payments)
-            .where(
-              and(
-                inArray(payments.bookingId, bookingIds),
-                eq(payments.status, 'PAID')
-              )
-            )
-        : [];
+    const payoutTransactions = await db
+      .select({
+        bookingId: transactions.bookingId,
+        bookingCode: bookings.bookingCode,
+        serviceType: bookings.serviceType,
+        amountNgn: transactions.amountNgn,
+        status: transactions.status,
+        reference: transactions.reference,
+        description: transactions.description,
+        createdAt: transactions.createdAt,
+      })
+      .from(transactions)
+      .innerJoin(bookings, eq(transactions.bookingId, bookings.id))
+      .where(
+        and(
+          eq(transactions.userId, driverUserId),
+          eq(transactions.type, 'DRIVER_PAYOUT')
+        )
+      )
+      .orderBy(desc(transactions.createdAt));
+
 
     const blocks = await db
       .select()
@@ -203,7 +207,7 @@ export class DriverRepository {
       )
       .orderBy(desc(availabilityBlocks.startDate));
 
-    return { docs, bookingRows, paidPayments, blocks };
+    return { docs, bookingRows, payoutTransactions, blocks };
   }
 
   async updateProfileAndUser(params: {
