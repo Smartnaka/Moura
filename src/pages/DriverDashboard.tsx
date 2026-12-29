@@ -86,6 +86,12 @@ type DriverTab =
   | 'NOTIFICATIONS'
   | 'SETTINGS';
 
+const REQUIRED_DRIVER_DOC_TYPES = [
+  'DRIVERS_LICENSE',
+  'LASDRI_CERT',
+  'NIN_ID',
+] as const;
+
 const DRIVER_CATEGORIES = [
   'Executive Chauffeur',
   'Corporate Fleet',
@@ -384,11 +390,15 @@ export function DriverDashboard() {
     return true;
   });
 
+  const submittedRequiredDocs = new Set(documents.map((doc) => doc.docType));
+  const missingRequiredDocs = REQUIRED_DRIVER_DOC_TYPES.filter(
+    (type) => !submittedRequiredDocs.has(type)
+  );
   const completionSteps = [
     Boolean(profile?.photoUrl),
     Boolean(profile?.phone && profile.phone.length > 5),
     Boolean(profile?.bio && profile.bio.length > 20),
-    documents.length > 0,
+    missingRequiredDocs.length === 0,
     profile?.verificationStatus === 'VERIFIED',
   ];
   const completionPct = Math.round(
@@ -1142,7 +1152,13 @@ export function DriverDashboard() {
             </p>
 
             <form onSubmit={handleUploadDocument} className="mt-4 space-y-3">
-              <Select value={docType} onChange={(e) => setDocType(e.target.value)}>
+              <Select
+                value={docType}
+                onChange={(e) => {
+                  setDocType(e.target.value);
+                  setDocFileUrl('');
+                }}
+              >
                 <option value="DRIVERS_LICENSE">FRSC Driver’s Licence</option>
                 <option value="LASDRI_CERT">LASDRI Certification</option>
                 <option value="NIN_ID">National Identity (NIN)</option>
