@@ -58,8 +58,8 @@ export class DriverService {
       throw new DriverHttpError(404, 'Driver profile not found.');
     }
 
-    const { docs, bookingRows, paidPayments, blocks } =
-      await this.repo.findDriverDashboardData(profile.id);
+    const { docs, bookingRows, payoutTransactions, blocks } =
+      await this.repo.findDriverDashboardData(profile.id, profile.userId);
 
     const driverBookings = bookingRows.map((r) => ({
       ...r.booking,
@@ -74,50 +74,32 @@ export class DriverService {
         : null,
     }));
 
-    const paidByBooking = new Map(paidPayments.map((p) => [p.bookingId, p]));
+    const earningsLedger = payoutTransactions.map((payout) => ({
+      bookingId: payout.bookingId,
+      bookingCode: payout.bookingCode,
+      serviceType: payout.serviceType,
+      reference: payout.reference,
+      status: payout.status,
+      amountNgn: payout.amountNgn,
+      description: payout.description,
+      createdAt: payout.createdAt,
+    }));
 
-    const computeDriverShare = (b: (typeof driverBookings)[number]) => {
-      if (!b.vehicleId) return b.subtotalNgn;
-      const unitRate =
-        b.durationUnit === 'HOURLY'
-          ? profile.hourlyRateNgn
-          : b.durationUnit === 'WEEKLY'
-            ? profile.weeklyRateNgn
-            : b.durationUnit === 'MONTHLY'
-              ? profile.monthlyRateNgn
-              : profile.dailyRateNgn;
-      return Math.min(b.subtotalNgn, unitRate * b.durationCount);
-    };
-
-    const earningsLedger = driverBookings
-      .filter(
-        (b) =>
-          ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes(b.status) &&
-          paidByBooking.has(b.id)
-      )
-      .map((b) => {
-        const pay = paidByBooking.get(b.id)!;
-        const driverShareNgn = computeDriverShare(b);
-        return {
-          bookingId: b.id,
-          bookingCode: b.bookingCode,
-          serviceType: b.serviceType,
-          status: b.status,
-          reference: pay.reference,
-          paidAt: pay.paidAt || b.createdAt,
-          grossSubtotalNgn: b.subtotalNgn,
-          platformFeeNgn: b.platformFeeNgn,
-          driverShareNgn,
-        };
-      });
+    const settledPayoutStatuses = new Set(['SETTLED', 'PAID', 'COMPLETED']);
+    const pendingPayoutStatuses = new Set([
+      'RECORDED',
+      'PROCESSING',
+      'PENDING',
+      'INITIATED',
+    ]);
 
     const completedEarningsNgn = earningsLedger
-      .filter((e) => e.status === 'COMPLETED')
-      .reduce((sum, e) => sum + e.driverShareNgn, 0);
+      .filter((entry) => settledPayoutStatuses.has(entry.status.toUpperCase()))
+      .reduce((sum, entry) => sum + entry.amountNgn, 0);
 
     const pendingEarningsNgn = earningsLedger
-      .filter((e) => e.status === 'CONFIRMED' || e.status === 'IN_PROGRESS')
-      .reduce((sum, e) => sum + e.driverShareNgn, 0);
+      .filter((entry) => pendingPayoutStatuses.has(entry.status.toUpperCase()))
+      .reduce((sum, entry) => sum + entry.amountNgn, 0);
 
     const completedJobsCount = driverBookings.filter(
       (b) => b.status === 'COMPLETED'

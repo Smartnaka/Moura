@@ -150,17 +150,22 @@ export function validateUploadDriverDocumentBody(body: unknown):
     };
   }
 
-  let safeFileUrl: string | null = null;
-  if (fileUrl !== undefined && fileUrl !== null && fileUrl !== '') {
-    safeFileUrl = normalizeStoredDocumentDataUrl(fileUrl);
-    if (!safeFileUrl) {
-      return {
-        ok: false,
-        status: 400,
-        error:
-          'Document scan must be a verified PNG, JPEG, WEBP, or PDF upload under 650KB.',
-      };
-    }
+  if (typeof fileUrl !== 'string' || !fileUrl.trim()) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Attach a scan or photo of the document before submitting it.',
+    };
+  }
+
+  const safeFileUrl = normalizeStoredDocumentDataUrl(fileUrl);
+  if (!safeFileUrl) {
+    return {
+      ok: false,
+      status: 400,
+      error:
+        'Document scan must be a verified PNG, JPEG, WEBP, or PDF upload under 650KB.',
+    };
   }
 
   return {
